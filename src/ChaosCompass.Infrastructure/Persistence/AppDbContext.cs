@@ -40,7 +40,7 @@ public class AppDbContext : DbContext
             e.Property(s => s.League).IsRequired().HasMaxLength(100);
             e.Ignore(s => s.Costs);
             e.Ignore(s => s.Yields);
-            e.HasMany(s => s.Positions).WithOne().HasForeignKey("StrategyId").OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(s => s.Positions).WithOne().HasForeignKey("StrategyId").IsRequired().OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<StrategyPosition>(e =>
@@ -54,7 +54,7 @@ public class AppDbContext : DbContext
         {
             e.ToTable("ItemGroup");
             e.HasIndex(g => g.Name).IsUnique();
-            e.HasMany(g => g.Weights).WithOne().HasForeignKey("ItemGroupId").OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(g => g.Weights).WithOne().HasForeignKey("ItemGroupId").IsRequired().OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<GroupWeight>().ToTable("GroupWeight");
 
@@ -62,7 +62,7 @@ public class AppDbContext : DbContext
         {
             e.ToTable("MarketSnapshot");
             e.HasIndex(s => s.TimestampUtc);
-            e.HasMany(s => s.Prices).WithOne().HasForeignKey("SnapshotId").OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(s => s.Prices).WithOne().HasForeignKey("SnapshotId").IsRequired().OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<MarketPrice>().ToTable("MarketPrice");
 
