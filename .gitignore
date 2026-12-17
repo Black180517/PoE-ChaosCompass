@@ -55,3 +55,13 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Projektspezifisch: PoE Strategy Profit Analyzer
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+coverage/
+.vs/
+.idea/
+*.user
