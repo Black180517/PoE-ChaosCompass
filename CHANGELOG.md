@@ -2,6 +2,15 @@
 
 Alle wesentlichen Änderungen dieses Projekts. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.9.0] – 2026-12-18
+### Hinzugefügt
+- Integrationstests für Repositories (SQLite) und poe.ninja-Client (simuliertes HTTP).
+- Automatisierte Akzeptanztests AT-01 bis AT-08, inkl. Performance-Test für NFR-01.
+- Testkonzept, Akzeptanztest-Spezifikation und Testbericht (`docs/testing/`).
+### Behoben
+- BUG-01: Beim Bearbeiten einer Strategie blieben alte Positionen als verwaiste Datensätze in der Datenbank.
+- BUG-02: Linter-Namensregel für private Felder griff fälschlich auch für Konstanten und statische Felder.
+
 ## [0.3.0] – 2026-12-17
 ### Hinzugefügt
 - Lauffähige Anwendung in vier Schichten (Domain, Application, Infrastructure, Web).
