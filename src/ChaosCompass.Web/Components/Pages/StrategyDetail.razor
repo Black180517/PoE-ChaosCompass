@@ -1,0 +1,77 @@
+@page "/strategies/{Id:int}"
+@inject StrategyService Strategies
+@inject RankingService Ranking
+@inject HistoryService History
+
+<PageTitle>@(_strategy?.Title ?? "Strategie")</PageTitle>
+
+@if (_strategy is null || _profit is null)
+{
+    <p class="error">Diese Strategie existiert nicht.</p>
+}
+else
+{
+    <h1>@_strategy.Title</h1>
+    <p class="muted">
+        League: @_strategy.League
+        @if (!string.IsNullOrWhiteSpace(_strategy.Source))
+        {
+            <text> · Quelle: @_strategy.Source</text>
+        }
+        · <a href="strategies/@_strategy.Id/edit">Bearbeiten</a>
+    </p>
+
+    <section class="panel">
+        <table>
+            <tr><th>Brutto-Ertrag/Std.</th><td class="num">@CurrencyFormat.Format(_profit.GrossChaos) c</td></tr>
+            <tr><th>Kosten/Std.</th><td class="num">@CurrencyFormat.Format(_profit.CostChaos) c</td></tr>
+            <tr><th>Netto-Profit/Std.</th><td class="num"><strong>@CurrencyFormat.Format(_profit.NetChaos) c</strong></td></tr>
+            <tr><th>Netto-Profit/Std. in Divine</th><td class="num">@CurrencyFormat.Format(_profit.NetDivine) div</td></tr>
+        </table>
+        @if (_profit.MissingPrices.Count > 0)
+        {
+            <p class="error">Für folgende Positionen liegt kein Preis vor (gehen mit 0 ein): @string.Join(", ", _profit.MissingPrices)</p>
+        }
+    </section>
+
+    @* AC-05.2: Aufschlüsselung des Ertrags nach Item/Gruppe *@
+    <section class="panel">
+        <h2 style="font-size:1.1rem;margin-top:0">Zusammensetzung des Ertrags</h2>
+        <table>
+            <thead><tr><th>Item / Gruppe</th><th class="num">Anteil am Ertrag</th></tr></thead>
+            <tbody>
+                @foreach (var share in _profit.YieldShareByReference.OrderByDescending(s => s.Value))
+                {
+                    <tr><td>@share.Key</td><td class="num">@CurrencyFormat.Format(share.Value) %</td></tr>
+                }
+            </tbody>
+        </table>
+    </section>
+
+    @* US-06 / REQ-09: Profit-Verlauf *@
+    <section class="panel">
+        <h2 style="font-size:1.1rem;margin-top:0">Verlauf Netto-Profit/Std.</h2>
+        <div class="row">
+            <label><input type="radio" name="unit" checked="@(!_inDivine)" @onchange="() => _inDivine = false" /> Chaos</label>
+            <label><input type="radio" name="unit" checked="@_inDivine" @onchange="() => _inDivine = true" /> Divine</label>
+        </div>
+        <LineChart Points="@(_history.Select(h => (h.TimestampUtc, _inDivine ? h.NetDivine : h.NetChaos)).ToList())"
+                   YLabel="@(_inDivine ? "Divine/Std." : "Chaos/Std.")" />
+    </section>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Strategy? _strategy;
+    private StrategyProfit? _profit;
+    private IReadOnlyList<ProfitHistoryEntry> _history = Array.Empty<ProfitHistoryEntry>();
+    private bool _inDivine;
+
+    protected override void OnParametersSet()
+    {
+        _strategy = Strategies.Get(Id);
+        _profit = Ranking.GetProfit(Id);
+        _history = History.GetProfitHistory(Id);
+    }
+}

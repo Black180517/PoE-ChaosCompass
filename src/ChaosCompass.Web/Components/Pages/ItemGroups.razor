@@ -1,0 +1,131 @@
+@page "/groups"
+@inject ItemGroupService GroupService
+@inject HistoryService History
+
+<PageTitle>Item-Gruppen</PageTitle>
+
+<h1>Item-Gruppen</h1>
+
+<table>
+    <thead>
+        <tr><th>Name</th><th>Kategorie</th><th>Namensmuster</th><th>Regel</th><th class="num">Items</th><th class="num">Aktueller Wert (c)</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var g in _groups)
+        {
+            <tr>
+                <td>@g.Group.Name</td>
+                <td>@g.Group.Category</td>
+                <td><code>@g.Group.NamePattern</code></td>
+                <td>@RuleLabel(g.Group.Rule)</td>
+                <td class="num">@g.MatchingItemCount</td>
+                <td class="num">@(g.CurrentValueChaos is null ? "–" : CurrencyFormat.Format(g.CurrentValueChaos.Value))</td>
+                <td>
+                    <button class="secondary" @onclick="() => ShowHistory(g.Group)">Verlauf</button>
+                    <button class="danger" @onclick="() => GroupService.Delete(g.Group.Id)" @onclick:after="Reload">Löschen</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (_selected is not null)
+{
+    <section class="panel" style="margin-top:1rem">
+        <h2 style="font-size:1.1rem;margin-top:0">Verlauf: @_selected.Name</h2>
+        <LineChart Points="@_selectedHistory" YLabel="Chaos/Stück" />
+    </section>
+}
+
+@* US-02 / AC-02.1: Neue Gruppe anlegen *@
+<section class="panel" style="margin-top:1rem">
+    <h2 style="font-size:1.1rem;margin-top:0">Neue Gruppe</h2>
+    <div class="row">
+        <input placeholder="Name, z. B. Reguläre Essenzen" @bind="_new.Name" />
+        <input placeholder="API-Kategorie, z. B. Essence" @bind="_new.Category" />
+        <input placeholder="Namensmuster (Regex, optional)" @bind="_new.NamePattern" />
+        <select @bind="_new.Rule">
+            <option value="@AggregationRule.Mean">Arithmetisches Mittel</option>
+            <option value="@AggregationRule.WeightedMean">Gewichteter Durchschnitt</option>
+        </select>
+    </div>
+    @if (_new.Rule == AggregationRule.WeightedMean)
+    {
+        <div class="row">
+            <label>Gewichte (je Zeile „Item-Name=Gewicht“):</label>
+        </div>
+        <textarea rows="4" style="width:100%" @bind="_weightsText"></textarea>
+    }
+    <button @onclick="Create">Gruppe anlegen</button>
+    @if (_errors.Count > 0)
+    {
+        <ul class="errors">@foreach (var e in _errors) { <li>@e</li> }</ul>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<GroupValueView> _groups = Array.Empty<GroupValueView>();
+    private ItemGroup _new = new();
+    private string _weightsText = string.Empty;
+    private List<string> _errors = new();
+    private ItemGroup? _selected;
+    private List<(DateTime, decimal)> _selectedHistory = new();
+
+    protected override void OnInitialized() => Reload();
+
+    private static string RuleLabel(AggregationRule rule) => rule switch
+    {
+        AggregationRule.Mean => "Mittelwert",
+        AggregationRule.WeightedMean => "Gewichtet",
+        _ => rule.ToString(),
+    };
+
+    private void Reload() => _groups = GroupService.GetAllWithCurrentValue();
+
+    private void ShowHistory(ItemGroup group)
+    {
+        _selected = group;
+        _selectedHistory = History.GetGroupHistory(group.Id).Select(h => (h.TimestampUtc, h.ValueChaos)).ToList();
+    }
+
+    private void Create()
+    {
+        _errors.Clear();
+        _new.Weights = ParseWeights(_weightsText, _errors);
+        if (_errors.Count > 0)
+        {
+            return;
+        }
+
+        try
+        {
+            GroupService.Create(_new);
+            _new = new ItemGroup();
+            _weightsText = string.Empty;
+            Reload();
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors = ex.Errors.ToList();
+        }
+    }
+
+    private static List<GroupWeight> ParseWeights(string text, List<string> errors)
+    {
+        var result = new List<GroupWeight>();
+        foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var parts = line.Split('=', 2, StringSplitOptions.TrimEntries);
+            if (parts.Length == 2 && decimal.TryParse(parts[1].Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var w))
+            {
+                result.Add(new GroupWeight { ItemName = parts[0], Weight = w });
+            }
+            else
+            {
+                errors.Add($"Ungültige Gewichtszeile: \"{line}\"");
+            }
+        }
+
+        return result;
+    }
+}

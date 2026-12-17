@@ -1,0 +1,51 @@
+@* Einfaches SVG-Liniendiagramm ohne externe Bibliothek (REQ-09, NFR-06). *@
+@if (Points.Count == 0)
+{
+    <p class="muted">Noch keine historischen Datenpunkte. Jeder erfolgreiche Marktdaten-Abruf erzeugt einen Punkt.</p>
+}
+else
+{
+    <svg viewBox="0 0 @Width @Height" width="100%" role="img" aria-label="@YLabel über Zeit">
+        <line x1="@Left" y1="@Top" x2="@Left" y2="@(Height - Bottom)" stroke="#999" />
+        <line x1="@Left" y1="@(Height - Bottom)" x2="@(Width - Right)" y2="@(Height - Bottom)" stroke="#999" />
+        <text x="@(Left - 6)" y="@(Top + 4)" text-anchor="end" font-size="11">@CurrencyFormat.Format(MaxY)</text>
+        <text x="@(Left - 6)" y="@(Height - Bottom + 4)" text-anchor="end" font-size="11">@CurrencyFormat.Format(MinY)</text>
+        <text x="12" y="@(Height / 2)" font-size="11" transform="rotate(-90 12 @(Height / 2))" text-anchor="middle">@YLabel</text>
+        <text x="@Left" y="@(Height - 8)" font-size="11">@Points[0].X.ToLocalTime().ToString("dd.MM. HH:mm")</text>
+        <text x="@(Width - Right)" y="@(Height - 8)" font-size="11" text-anchor="end">@Points[^1].X.ToLocalTime().ToString("dd.MM. HH:mm")</text>
+        <polyline fill="none" stroke="#6b4f1d" stroke-width="2" points="@PolylinePoints" />
+        @for (var i = 0; i < Points.Count; i++)
+        {
+            var (x, y) = Project(i);
+            <circle cx="@F(x)" cy="@F(y)" r="3" fill="#6b4f1d">
+                <title>@Points[i].X.ToLocalTime().ToString("dd.MM.yyyy HH:mm"): @CurrencyFormat.Format(Points[i].Y)</title>
+            </circle>
+        }
+    </svg>
+}
+
+@code {
+    private const double Width = 700, Height = 260, Left = 60, Right = 20, Top = 15, Bottom = 35;
+
+    /// <summary>Datenpunkte (Zeit in UTC, Wert).</summary>
+    [Parameter] public IReadOnlyList<(DateTime X, decimal Y)> Points { get; set; } = Array.Empty<(DateTime, decimal)>();
+
+    /// <summary>Beschriftung der Y-Achse.</summary>
+    [Parameter] public string YLabel { get; set; } = "Chaos";
+
+    private decimal MinY => Math.Min(0, Points.Min(p => p.Y));
+    private decimal MaxY => Points.Max(p => p.Y) == MinY ? MinY + 1 : Points.Max(p => p.Y);
+
+    private (double X, double Y) Project(int i)
+    {
+        var minT = Points[0].X.Ticks;
+        var span = Math.Max(1, Points[^1].X.Ticks - minT);
+        var x = Left + (Points.Count == 1 ? 0.5 : (double)(Points[i].X.Ticks - minT) / span) * (Width - Left - Right);
+        var y = Top + (double)((MaxY - Points[i].Y) / (MaxY - MinY)) * (Height - Top - Bottom);
+        return (x, y);
+    }
+
+    private string PolylinePoints => string.Join(" ", Enumerable.Range(0, Points.Count).Select(i => { var (x, y) = Project(i); return $"{F(x)},{F(y)}"; }));
+
+    private static string F(double v) => v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+}

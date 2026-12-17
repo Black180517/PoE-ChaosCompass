@@ -1,0 +1,112 @@
+@page "/"
+@inject MarketDataService MarketData
+@inject RankingService Ranking
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+
+<PageTitle>Ranking – Chaos Compass</PageTitle>
+
+<h1>Strategie-Ranking (Profit pro Stunde)</h1>
+
+@* US-01: Marktdaten aktualisieren *@
+<section class="panel">
+    <div class="row">
+        <label for="league">League:</label>
+        <input id="league" @bind="_league" placeholder="z. B. Standard" />
+        <button @onclick="RefreshAsync" disabled="@_loading">Marktdaten aktualisieren</button>
+        @if (_loading)
+        {
+            <span class="spinner" aria-label="Lädt"></span>
+            <span>Marktdaten werden von poe.ninja geladen …</span>
+        }
+    </div>
+    @if (_result is not null)
+    {
+        <p class="@(_result.Success ? "ok" : "error")" role="status">@_result.Message</p>
+    }
+    <p class="muted">
+        @if (_dataTime is null)
+        {
+            <text>Noch keine Marktdaten gespeichert.</text>
+        }
+        else
+        {
+            <text>Datenstand: @_dataTime.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · 1 Divine = @CurrencyFormat.Format(_divineRate) Chaos</text>
+        }
+    </p>
+</section>
+
+@* US-05: Ranking absteigend nach Netto-Profit *@
+@if (_ranking.Count == 0)
+{
+    <p>Noch keine Strategien erfasst. <a href="strategies/new">Jetzt die erste Strategie anlegen.</a></p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Strategie</th>
+                <th class="num">Brutto-Ertrag/Std. (c)</th>
+                <th class="num">Kosten/Std. (c)</th>
+                <th class="num">Netto-Profit/Std. (c)</th>
+                <th class="num">Netto-Profit/Std. (div)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < _ranking.Count; i++)
+            {
+                var p = _ranking[i];
+                <tr>
+                    <td>@(i + 1)</td>
+                    <td>
+                        <a href="strategies/@p.StrategyId">@p.Title</a>
+                        @if (p.MissingPrices.Count > 0)
+                        {
+                            <span class="error" title="Ohne Preis: @string.Join(", ", p.MissingPrices)"> ⚠ @p.MissingPrices.Count ohne Preis</span>
+                        }
+                    </td>
+                    <td class="num">@CurrencyFormat.Format(p.GrossChaos)</td>
+                    <td class="num">@CurrencyFormat.Format(p.CostChaos)</td>
+                    <td class="num @(p.NetChaos < 0 ? "negative" : "")"><strong>@CurrencyFormat.Format(p.NetChaos)</strong></td>
+                    <td class="num @(p.NetDivine < 0 ? "negative" : "")">@CurrencyFormat.Format(p.NetDivine)</td>
+                    <td><a href="strategies/@p.StrategyId/edit">Bearbeiten</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private string _league = string.Empty;
+    private bool _loading;
+    private RefreshResult? _result;
+    private DateTime? _dataTime;
+    private decimal _divineRate;
+    private IReadOnlyList<StrategyProfit> _ranking = Array.Empty<StrategyProfit>();
+
+    protected override void OnInitialized()
+    {
+        _league = Config["DefaultLeague"] ?? "Standard";
+        Reload();
+    }
+
+    private async Task RefreshAsync()
+    {
+        _loading = true;
+        _result = null;
+        StateHasChanged();
+        _result = await MarketData.RefreshAsync(_league);
+        _loading = false;
+        Reload();
+    }
+
+    private void Reload()
+    {
+        _dataTime = MarketData.GetLatestSnapshotTime();
+        var table = Ranking.GetCurrentPriceTable();
+        _divineRate = table.DivineChaosRate;
+        _ranking = Ranking.GetRanking();
+    }
+}
