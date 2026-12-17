@@ -1,0 +1,124 @@
+using ChaosCompass.Domain.Model;
+using ChaosCompass.Infrastructure.Persistence;
+using ChaosCompass.Tests.TestDoubles;
+using Microsoft.EntityFrameworkCore;
+
+namespace ChaosCompass.Tests.Integration;
+
+/// <summary>Integrationstests der EF-Core-Repositories gegen echtes SQLite (REQ-05, REQ-08, ADR-03).</summary>
+public sealed class RepositoryIntegrationTests : IDisposable
+{
+    private readonly SqliteFixture _fixture = new();
+
+    public void Dispose() => _fixture.Dispose();
+
+    [Fact]
+    [Trait("TC", "TC-23")]
+    public void Strategie_UeberlebtNeuenKontext()
+    {
+        var id = 0;
+        using (var db = _fixture.CreateContext())
+        {
+            var s = TestData.EssenceStrategy(0);
+            new EfStrategyRepository(db).Add(s);
+            id = s.Id;
+        }
+
+        // Neuer Kontext entspricht einem Neustart der Anwendung (AC-03.3).
+        using var db2 = _fixture.CreateContext();
+        var loaded = new EfStrategyRepository(db2).GetById(id);
+
+        Assert.NotNull(loaded);
+        Assert.Equal("Essence Farming", loaded!.Title);
+        Assert.Equal(3, loaded.Positions.Count);
+        Assert.Equal(40m, loaded.Positions.Single(p => p.ReferenceName == "Reguläre Essenzen").QuantityPerHour);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-24")]
+    public void Strategie_UpdateErsetztPositionen_DeleteEntferntAlles()
+    {
+        using var db = _fixture.CreateContext();
+        var repo = new EfStrategyRepository(db);
+        var s = TestData.EssenceStrategy(0);
+        repo.Add(s);
+
+        var changed = repo.GetById(s.Id)!;
+        changed.Title = "Geändert";
+        changed.Positions = new List<StrategyPosition> { TestData.Item(PositionKind.Yield, "Golden Oil", 3) };
+        repo.Update(changed);
+
+        var reloaded = repo.GetById(s.Id)!;
+        Assert.Equal("Geändert", reloaded.Title);
+        Assert.Single(reloaded.Positions);
+        Assert.Equal(1, db.Set<StrategyPosition>().Count());
+
+        repo.Delete(s.Id);
+        repo.Delete(12345);
+        Assert.Empty(repo.GetAll());
+        Assert.Equal(0, db.Set<StrategyPosition>().Count());
+    }
+
+    [Fact]
+    public void Datenbank_VerhindertNegativeMengen()
+    {
+        using var db = _fixture.CreateContext();
+        var s = TestData.EssenceStrategy(0);
+        s.Positions[0].QuantityPerHour = -5;
+        db.Strategies.Add(s);
+
+        Assert.Throws<DbUpdateException>(() => db.SaveChanges());
+    }
+
+    [Fact]
+    public void ItemGruppen_MitGewichtenSpeichernUndLoeschen()
+    {
+        using var db = _fixture.CreateContext();
+        var repo = new EfItemGroupRepository(db);
+        var g = new ItemGroup { Name = "Oils", Category = "Oil", Rule = AggregationRule.WeightedMean, Weights = { new GroupWeight { ItemName = "Golden Oil", Weight = 2 } } };
+        repo.Add(g);
+
+        var loaded = Assert.Single(repo.GetAll());
+        Assert.Equal(2m, Assert.Single(loaded.Weights).Weight);
+
+        repo.Delete(g.Id);
+        repo.Delete(999);
+        Assert.Empty(repo.GetAll());
+    }
+
+    [Fact]
+    [Trait("TC", "TC-25")]
+    public void Snapshot_MitHistorie_GetLatestLiefertNeuesten()
+    {
+        int strategyId, groupId;
+        using (var db = _fixture.CreateContext())
+        {
+            var s = TestData.EssenceStrategy(0);
+            new EfStrategyRepository(db).Add(s);
+            var g = TestData.RegularEssences();
+            new EfItemGroupRepository(db).Add(g);
+            strategyId = s.Id;
+            groupId = g.Id;
+
+            var repo = new EfMarketSnapshotRepository(db);
+            for (var i = 0; i < 2; i++)
+            {
+                var snap = TestData.Snapshot(200 + i);
+                snap.TimestampUtc = new DateTime(2026, 12, 1 + i, 0, 0, 0, DateTimeKind.Utc);
+                repo.AddWithHistory(
+                    snap,
+                    new[] { new ProfitHistoryEntry { StrategyId = strategyId, TimestampUtc = snap.TimestampUtc, NetChaos = 100 + i } },
+                    new[] { new GroupValueHistoryEntry { ItemGroupId = groupId, TimestampUtc = snap.TimestampUtc, ValueChaos = 3 + i } });
+            }
+        }
+
+        using var db2 = _fixture.CreateContext();
+        var repo2 = new EfMarketSnapshotRepository(db2);
+        var latest = repo2.GetLatest()!;
+
+        Assert.Equal(201m, latest.DivineChaosRate);
+        Assert.Equal(8, latest.Prices.Count);
+        Assert.Equal(new[] { 100m, 101m }, repo2.GetProfitHistory(strategyId).Select(p => p.NetChaos));
+        Assert.Equal(new[] { 3m, 4m }, repo2.GetGroupHistory(groupId).Select(p => p.ValueChaos));
+    }
+}
