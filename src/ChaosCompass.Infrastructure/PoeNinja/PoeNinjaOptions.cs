@@ -1,0 +1,26 @@
+namespace ChaosCompass.Infrastructure.PoeNinja;
+
+/// <summary>
+/// Konfiguration des poe.ninja-Zugriffs (Abschnitt "PoeNinja" in appsettings.json).
+/// Endpunkte und Kategorien sind konfigurierbar, damit Formatänderungen ohne Codeänderung angepasst werden können.
+/// </summary>
+public class PoeNinjaOptions
+{
+    /// <summary>Basis-URL der API.</summary>
+    public Uri BaseUrl { get; set; } = new("https://poe.ninja/");
+
+    /// <summary>Pfad für Währungs-Übersichten, Platzhalter {league} und {type}.</summary>
+    public string CurrencyPath { get; set; } = "poe1/api/economy/stash/current/currency/overview?league={league}&type={type}";
+
+    /// <summary>Pfad für Item-Übersichten, Platzhalter {league} und {type}.</summary>
+    public string ItemPath { get; set; } = "poe1/api/economy/stash/current/item/overview?league={league}&type={type}";
+
+    /// <summary>Abzurufende Währungs-Kategorien.</summary>
+    public IList<string> CurrencyTypes { get; } = new List<string> { "Currency", "Fragment" };
+
+    /// <summary>Abzurufende Item-Kategorien.</summary>
+    public IList<string> ItemTypes { get; } = new List<string> { "Essence", "Oil", "Scarab", "Fossil", "DivinationCard" };
+
+    /// <summary>Gesamt-Timeout eines Abrufs in Sekunden (NFR-02).</summary>
+    public int TimeoutSeconds { get; set; } = 10;
+}
