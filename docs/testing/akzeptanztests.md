@@ -1,0 +1,36 @@
+# Akzeptanztests
+
+Abgeleitet aus den Akzeptanzkriterien AC-01 bis AC-06.
+**Automatisiert** = Systemtest in `tests/ChaosCompass.Tests/Acceptance/AcceptanceTests.cs` (alle Schichten, echte SQLite-DB, nur poe.ninja-HTTP simuliert).
+**Manuell** = Durchführung in der Oberfläche (`dotnet run`, http://localhost:5080).
+
+## 1. Automatisierte Akzeptanztests
+
+| ID | Kriterium | Vorbedingung / Eingabe | Erwartetes Ergebnis | Status |
+|---|---|---|---|---|
+| AT-01 | AC-01.1, AC-01.2 | League „Settlers", poe.ninja liefert Divine = 200 c | Erfolgsmeldung mit League-Namen; Snapshot mit Zeitstempel gespeichert; Divine-Kurs 200; alle Anfragen enthalten `league=Settlers` | ✅ bestanden |
+| AT-02 | AC-01.3, NFR-03 | Erster Abruf erfolgreich, zweiter Abruf liefert HTTP 503 | Meldung enthält „503" und Hinweis auf gespeicherte Daten; Profit unverändert; kein zweiter Historienpunkt; keine Exception | ✅ bestanden |
+| AT-03 | AC-02.1, AC-02.2 | Gruppe „Reguläre Essenzen", Kategorie Essence, Muster „Deafening", Regel Mittelwert; 2 passende Items à 3 c | Gruppe gespeichert, aktueller Wert 3,0 c, 2 Items zugeordnet | ✅ bestanden |
+| AT-04 | AC-03.1–AC-03.3 | (a) Titel leer + Menge −1; (b) gültige Strategie mit 1 Kosten- und 2 Ertragspositionen | (a) 2 Validierungsfehler, nichts gespeichert; (b) nach „Neustart" (neuer DB-Kontext) mit 3 Positionen vorhanden | ✅ bestanden |
+| AT-05 | AC-04.1 | Menge „Reguläre Essenzen" von 40 auf 80 erhöhen; danach löschen | Netto-Profit steigt sofort um 40 × 3 = 120 c; nach Löschen nicht mehr vorhanden | ✅ bestanden |
+| AT-06 | AC-05.1, AC-05.2 | Strategien „Klein" (30 c) und „Essence Farming" (150 c) | Reihenfolge Essence Farming vor Klein; Netto 150 c = 0,8 div (gerundet); Anteil reguläre Essenzen 60 % | ✅ bestanden |
+| AT-07 | AC-06.1 | 3 Abrufe an 3 Tagen mit Essenzpreisen 3 / 2 / 1 c | 3 Profit-Datenpunkte, fallend; Gruppenverlauf 3 → 2 → 1 | ✅ bestanden |
+| AT-08 | NFR-01 | 50 Strategien mit je 13 Positionen | Ranking-Berechnung inkl. Sortierung < 500 ms (gemessen: wenige ms) | ✅ bestanden |
+
+## 2. Manuelle Akzeptanztests (Oberfläche)
+
+> Vor der Abgabe in der eigenen Umgebung durchführen und Spalte „Ergebnis" ausfüllen.
+
+| ID | Kriterium | Schritte / Eingabe | Erwartetes Ergebnis | Ergebnis |
+|---|---|---|---|---|
+| MT-01 | AC-01.1, NFR-02 | Startseite → League „Standard" → „Marktdaten aktualisieren" | Ladeindikator sichtbar; nach ≤ 10 s grüne Meldung „… Preise für "Standard" geladen"; Datenstand aktualisiert | |
+| MT-02 | AC-01.3, NFR-03 | WLAN ausschalten → „Marktdaten aktualisieren" | Rote verständliche Meldung („nicht erreichbar … Internetverbindung"), Ranking weiter sichtbar, kein Absturz | |
+| MT-03 | AC-02.1, AC-02.2 | Item-Gruppen → Name „Alle Fossilien", Kategorie „Fossil", Muster leer, Regel Mittelwert → „Gruppe anlegen" | Gruppe erscheint in Tabelle mit Itemanzahl > 0 und Wert in Chaos (nach Marktdaten-Abruf) | |
+| MT-04 | AC-03.2 | Neue Strategie → Titel leer lassen, Menge −1 → Speichern | Fehlermeldungen „Titel ist ein Pflichtfeld" und „darf nicht negativ sein"; keine Speicherung | |
+| MT-05 | AC-03.1, AC-03.3, NFR-04 | Neue Strategie mit 2 Kosten- und 2 Ertragspositionen anlegen (Zeit stoppen) → Anwendung beenden und neu starten | Anlegen < 3 Minuten; Autovervollständigung schlägt Item-Namen vor (REQ-10); Strategie nach Neustart vorhanden | |
+| MT-06 | AC-04.1 | Strategie bearbeiten, Ertragsmenge ändern → Speichern | Detailseite zeigt sofort neuen Netto-Profit | |
+| MT-07 | AC-04.2 | Strategie bearbeiten → „Löschen" | Sicherheitsabfrage erscheint; „Abbrechen" behält Strategie; „Ja, endgültig löschen" entfernt sie | |
+| MT-08 | AC-05.1, NFR-04 | Startseite mit ≥ 2 Strategien | Tabelle absteigend nach Netto-Profit; Spalten Brutto, Kosten, Netto c, Netto div; alle Werte mit genau 1 Nachkommastelle | |
+| MT-09 | AC-05.2 | Klick auf Strategienamen | Detailseite mit prozentualer Zusammensetzung des Ertrags je Item/Gruppe | |
+| MT-10 | AC-06.2 | Nach ≥ 2 Abrufen Detailseite einer Strategie öffnen, zwischen Chaos/Divine umschalten | Liniendiagramm, X-Achse Datum/Uhrzeit, Y-Achse Profit/Std. | |
+| MT-11 | NFR-07 | Frischer Klon des Repos → Schritte aus README | Anwendung startet in < 5 Minuten | |
