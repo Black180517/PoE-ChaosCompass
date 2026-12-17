@@ -1,0 +1,21 @@
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f7f5f0; color: #222; }
+h1 { font-size: 1.5rem; margin-top: 0; }
+h1:focus { outline: none; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { padding: .45rem .6rem; border-bottom: 1px solid #ddd; text-align: left; }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.panel { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 1rem; margin-bottom: 1.25rem; }
+.row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-bottom: .5rem; }
+input, select { padding: .35rem .5rem; border: 1px solid #bbb; border-radius: 4px; font: inherit; }
+button { padding: .4rem .9rem; border: 0; border-radius: 4px; background: #6b4f1d; color: #fff; cursor: pointer; font: inherit; }
+button.secondary { background: #888; }
+button.danger { background: #a83232; }
+button:disabled { opacity: .6; cursor: default; }
+.ok { color: #1d6b2a; }
+.error { color: #a83232; }
+.errors { color: #a83232; margin: .5rem 0; }
+.muted { color: #666; font-size: .9rem; }
+.negative { color: #a83232; }
+.spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid #ccc; border-top-color: #6b4f1d; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.confirm { background: #fff4f4; border: 1px solid #a83232; padding: .75rem; border-radius: 6px; margin-top: .5rem; }

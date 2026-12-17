@@ -1,0 +1,8 @@
+.topbar { display: flex; gap: 2rem; align-items: center; padding: .75rem 1.5rem; background: #1f1b16; color: #e8dcc0; }
+.brand { font-weight: 700; }
+nav { display: flex; gap: 1rem; }
+nav ::deep a { color: #e8dcc0; text-decoration: none; padding: .25rem .5rem; border-radius: 4px; }
+nav ::deep a.active { background: #4a3f2e; }
+main { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
+#blazor-error-ui { background: #ffe8a3; bottom: 0; display: none; left: 0; padding: .6rem 1.25rem; position: fixed; width: 100%; z-index: 1000; }
+#blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: .75rem; top: .5rem; }
