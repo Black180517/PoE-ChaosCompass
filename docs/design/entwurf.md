@@ -202,7 +202,7 @@ classDiagram
     }
     class PoeNinjaParser {
         +ParseCurrency(string json, string category)$ List~MarketPrice~
-        +ParseItems(string json, string category)$ List~MarketPrice~
+        +ParseExchange(string json, string category)$ List~MarketPrice~
         +ExtractDivineRate(IEnumerable~MarketPrice~ prices)$ decimal
     }
     class AppDbContext

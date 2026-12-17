@@ -25,14 +25,48 @@ public static class PoeNinjaParser
         ParseLines(json, category, "currencyTypeName", "chaosEquivalent");
 
     /// <summary>
-    /// Liest eine Item-Übersicht (Felder <c>lines[].name</c> und <c>lines[].chaosValue</c>).
+    /// Liest eine Exchange-Übersicht. Namen stehen in <c>items[]</c> (<c>id</c>, <c>name</c>),
+    /// Preise in <c>lines[]</c> (<c>id</c>, <c>primaryValue</c>). Die Einheit von <c>primaryValue</c>
+    /// steht in <c>core.primary</c>; ist sie nicht "chaos", wird über <c>core.rates.chaos</c> umgerechnet.
     /// </summary>
     /// <param name="json">Antworttext.</param>
     /// <param name="category">Kategorie, unter der die Preise gespeichert werden.</param>
     /// <returns>Liste der Preise.</returns>
-    /// <exception cref="JsonException">Bei ungültigem JSON oder fehlendem <c>lines</c>-Array.</exception>
-    public static List<MarketPrice> ParseItems(string json, string category) =>
-        ParseLines(json, category, "name", "chaosValue");
+    /// <exception cref="JsonException">Bei ungültigem JSON oder fehlenden Feldern.</exception>
+    public static List<MarketPrice> ParseExchange(string json, string category)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("lines", out var lines) || lines.ValueKind != JsonValueKind.Array
+            || !root.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException("Antwort enthält keine 'lines'- und 'items'-Arrays.");
+        }
+
+        var factor = ChaosFactor(root);
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var item in items.EnumerateArray())
+        {
+            if (TryGetString(item, "id", out var id) && TryGetString(item, "name", out var name))
+            {
+                names.TryAdd(id, name);
+            }
+        }
+
+        var result = new List<MarketPrice>();
+        foreach (var line in lines.EnumerateArray())
+        {
+            if (TryGetString(line, "id", out var id) && names.TryGetValue(id, out var name)
+                && line.TryGetProperty("primaryValue", out var value) && value.ValueKind == JsonValueKind.Number
+                && value.TryGetDecimal(out var primary) && primary >= 0)
+            {
+                result.Add(new MarketPrice { ItemName = name, Category = category, ChaosValue = primary * factor });
+            }
+        }
+
+        return result;
+    }
 
     /// <summary>
     /// Ermittelt den Divine-Chaos-Kurs aus geladenen Preisen (REQ-02).
@@ -64,5 +98,35 @@ public static class PoeNinjaParser
         }
 
         return result;
+    }
+
+    private static decimal ChaosFactor(JsonElement root)
+    {
+        if (!root.TryGetProperty("core", out var core) || !TryGetString(core, "primary", out var primary)
+            || string.Equals(primary, "chaos", StringComparison.OrdinalIgnoreCase))
+        {
+            return 1m;
+        }
+
+        // core.rates.chaos = Anzahl Chaos Orbs je Einheit der Primärwährung (z. B. je Divine Orb).
+        if (core.TryGetProperty("rates", out var rates) && rates.TryGetProperty("chaos", out var rate)
+            && rate.ValueKind == JsonValueKind.Number && rate.TryGetDecimal(out var chaosPerPrimary) && chaosPerPrimary > 0)
+        {
+            return chaosPerPrimary;
+        }
+
+        throw new JsonException($"Primärwährung '{primary}' kann nicht in Chaos umgerechnet werden.");
+    }
+
+    private static bool TryGetString(JsonElement element, string property, out string value)
+    {
+        value = string.Empty;
+        if (element.TryGetProperty(property, out var p) && p.ValueKind == JsonValueKind.String)
+        {
+            value = p.GetString() ?? string.Empty;
+            return value.Length > 0;
+        }
+
+        return false;
     }
 }

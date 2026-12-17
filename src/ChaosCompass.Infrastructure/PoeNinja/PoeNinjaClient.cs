@@ -44,7 +44,7 @@ public class PoeNinjaClient : IMarketDataSource
             {
                 prices.AddRange(requests[i].IsCurrency
                     ? PoeNinjaParser.ParseCurrency(responses[i], requests[i].Type)
-                    : PoeNinjaParser.ParseItems(responses[i], requests[i].Type));
+                    : PoeNinjaParser.ParseExchange(responses[i], requests[i].Type));
             }
 
             if (prices.Count <= 1)

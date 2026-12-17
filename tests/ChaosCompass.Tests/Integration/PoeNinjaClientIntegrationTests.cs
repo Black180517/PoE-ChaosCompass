@@ -9,7 +9,7 @@ namespace ChaosCompass.Tests.Integration;
 public class PoeNinjaClientIntegrationTests
 {
     private const string CurrencyJson = """{ "lines": [ { "currencyTypeName": "Divine Orb", "chaosEquivalent": 150 } ] }""";
-    private const string ItemJson = """{ "lines": [ { "name": "Golden Oil", "chaosValue": 8 } ] }""";
+    private const string ItemJson = """{ "core": { "primary": "chaos" }, "items": [ { "id": "golden-oil", "name": "Golden Oil" } ], "lines": [ { "id": "golden-oil", "primaryValue": 8 } ] }""";
 
     private static PoeNinjaClient CreateClient(FakeHttpHandler handler, TimeSpan? timeout = null)
     {
@@ -94,7 +94,7 @@ public class PoeNinjaClientIntegrationTests
     [Fact]
     public async Task Fetch_LeereAntworten_HinweisAufLeagueName()
     {
-        var handler = new FakeHttpHandler(_ => Task.FromResult(FakeHttpHandler.Json("""{ "lines": [] }""")));
+        var handler = new FakeHttpHandler(_ => Task.FromResult(FakeHttpHandler.Json("""{ "items": [], "lines": [] }""")));
 
         var ex = await Assert.ThrowsAsync<MarketDataUnavailableException>(() => CreateClient(handler).FetchAsync("Tippfehler", CancellationToken.None));
 

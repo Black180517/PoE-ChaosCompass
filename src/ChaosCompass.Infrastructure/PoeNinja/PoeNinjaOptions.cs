@@ -12,8 +12,11 @@ public class PoeNinjaOptions
     /// <summary>Pfad für Währungs-Übersichten, Platzhalter {league} und {type}.</summary>
     public string CurrencyPath { get; set; } = "poe1/api/economy/stash/current/currency/overview?league={league}&type={type}";
 
-    /// <summary>Pfad für Item-Übersichten, Platzhalter {league} und {type}.</summary>
-    public string ItemPath { get; set; } = "poe1/api/economy/stash/current/item/overview?league={league}&type={type}";
+    /// <summary>
+    /// Pfad für Item-Preise über die Exchange-Übersicht, Platzhalter {league} und {type}.
+    /// Die frühere Stash-Item-Übersicht liefert für Essenzen, Öle usw. HTTP 404 (BUG-03).
+    /// </summary>
+    public string ItemPath { get; set; } = "poe1/api/economy/exchange/current/overview?league={league}&type={type}";
 
     /// <summary>Abzurufende Währungs-Kategorien.</summary>
     public IList<string> CurrencyTypes { get; } = new List<string> { "Currency", "Fragment" };

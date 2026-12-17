@@ -8,6 +8,8 @@ Alle wesentlichen Änderungen dieses Projekts. Format nach [Keep a Changelog](ht
 - README mit Installation, Start und Bedienung.
 ### Geändert
 - Entwurfsdokument an den finalen Code angeglichen (Strategie mit einer Positionsliste, Repository-Methode `AddWithHistory`).
+### Behoben
+- BUG-03: Marktdaten-Abruf scheiterte mit HTTP 404, weil poe.ninja Item-Preise (Essenzen, Öle usw.) jetzt über die Exchange-Übersicht liefert. Neuer Parser für das Exchange-Format.
 
 ## [0.9.0] – 2026-12-18
 ### Hinzugefügt

@@ -16,8 +16,25 @@ public class PoeNinjaParserTests
         ] }
         """;
 
-    private const string ItemJson = """
-        { "lines": [ { "name": "Deafening Essence of Greed", "chaosValue": 2.5, "divineValue": 0.01 } ] }
+    private const string ExchangeJson = """
+        {
+          "core": { "primary": "chaos", "secondary": "divine", "rates": { "divine": 0.004 } },
+          "items": [
+            { "id": "deafening-essence-of-greed", "name": "Deafening Essence of Greed" },
+            { "id": "ohne-preis", "name": "Ohne Preis" }
+          ],
+          "lines": [
+            { "id": "deafening-essence-of-greed", "primaryValue": 7.5 },
+            { "id": "unbekannte-id", "primaryValue": 3 },
+            { "id": "ohne-preis" }
+          ]
+        }
+        """;
+
+    private const string DivinePrimaryJson = """
+        { "core": { "primary": "divine", "rates": { "chaos": 250 } },
+          "items": [ { "id": "x", "name": "Teures Item" } ],
+          "lines": [ { "id": "x", "primaryValue": 2 } ] }
         """;
 
     [Fact]
@@ -33,13 +50,32 @@ public class PoeNinjaParserTests
 
     [Fact]
     [Trait("TC", "TC-14")]
-    public void ParseItems_LiestNamenUndChaosWert()
+    public void ParseExchange_VerbindetNamenUndPreise_UeberspringtUnvollstaendigeZeilen()
     {
-        var prices = PoeNinjaParser.ParseItems(ItemJson, "Essence");
+        var prices = PoeNinjaParser.ParseExchange(ExchangeJson, "Essence");
 
-        Assert.Single(prices);
-        Assert.Equal("Deafening Essence of Greed", prices[0].ItemName);
-        Assert.Equal(2.5m, prices[0].ChaosValue);
+        var price = Assert.Single(prices);
+        Assert.Equal("Deafening Essence of Greed", price.ItemName);
+        Assert.Equal(7.5m, price.ChaosValue);
+        Assert.Equal("Essence", price.Category);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-14")]
+    public void ParseExchange_PrimaerwaehrungDivine_WirdInChaosUmgerechnet()
+    {
+        var price = Assert.Single(PoeNinjaParser.ParseExchange(DivinePrimaryJson, "Currency"));
+
+        Assert.Equal(500m, price.ChaosValue);
+    }
+
+    [Fact]
+    [Trait("TC", "TC-16")]
+    public void ParseExchange_PrimaerwaehrungOhneKurs_WirftJsonException()
+    {
+        const string json = """{ "core": { "primary": "exalted", "rates": {} }, "items": [], "lines": [] }""";
+
+        Assert.ThrowsAny<JsonException>(() => PoeNinjaParser.ParseExchange(json, "Currency"));
     }
 
     [Fact]
@@ -56,8 +92,9 @@ public class PoeNinjaParserTests
     [InlineData("{ }")]
     [InlineData("[]")]
     [InlineData("{ \"lines\": 5 }")]
+    [InlineData("{ \"lines\": [] }")]
     public void Parse_UngueltigesFormat_WirftJsonException(string json)
     {
-        Assert.ThrowsAny<JsonException>(() => PoeNinjaParser.ParseItems(json, "Essence"));
+        Assert.ThrowsAny<JsonException>(() => PoeNinjaParser.ParseExchange(json, "Essence"));
     }
 }

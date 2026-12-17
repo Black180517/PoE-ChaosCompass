@@ -23,7 +23,7 @@ Abgeleitet aus den Akzeptanzkriterien AC-01 bis AC-06.
 
 | ID | Kriterium | Schritte / Eingabe | Erwartetes Ergebnis | Ergebnis |
 |---|---|---|---|---|
-| MT-01 | AC-01.1, NFR-02 | Startseite → League „Standard" → „Marktdaten aktualisieren" | Ladeindikator sichtbar; nach ≤ 10 s grüne Meldung „… Preise für "Standard" geladen"; Datenstand aktualisiert | |
+| MT-01 | AC-01.1, NFR-02 | Startseite → League „Covens" (aktuelle League) oder „Standard" → „Marktdaten aktualisieren" | Ladeindikator sichtbar; nach ≤ 10 s grüne Meldung „… Preise für "Standard" geladen"; Datenstand aktualisiert | |
 | MT-02 | AC-01.3, NFR-03 | WLAN ausschalten → „Marktdaten aktualisieren" | Rote verständliche Meldung („nicht erreichbar … Internetverbindung"), Ranking weiter sichtbar, kein Absturz | |
 | MT-03 | AC-02.1, AC-02.2 | Item-Gruppen → Name „Alle Fossilien", Kategorie „Fossil", Muster leer, Regel Mittelwert → „Gruppe anlegen" | Gruppe erscheint in Tabelle mit Itemanzahl > 0 und Wert in Chaos (nach Marktdaten-Abruf) | |
 | MT-04 | AC-03.2 | Neue Strategie → Titel leer lassen, Menge −1 → Speichern | Fehlermeldungen „Titel ist ein Pflichtfeld" und „darf nicht negativ sein"; keine Speicherung | |

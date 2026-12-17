@@ -73,8 +73,8 @@ public sealed class SystemFixture : IDisposable
         string json = q.Contains("type=Currency", StringComparison.Ordinal)
             ? $$"""{ "lines": [ { "currencyTypeName": "Divine Orb", "chaosEquivalent": {{d}} }, { "currencyTypeName": "Vivid Crystallised Lifeforce", "chaosEquivalent": 0.1 } ] }"""
             : q.Contains("type=Essence", StringComparison.Ordinal)
-                ? $$"""{ "lines": [ { "name": "Deafening Essence of Greed", "chaosValue": {{p}} }, { "name": "Deafening Essence of Zeal", "chaosValue": {{p}} }, { "name": "Essence of Horror", "chaosValue": 40 } ] }"""
-                : """{ "lines": [] }""";
+                ? $$"""{ "core": { "primary": "chaos" }, "items": [ { "id": "g", "name": "Deafening Essence of Greed" }, { "id": "z", "name": "Deafening Essence of Zeal" }, { "id": "h", "name": "Essence of Horror" } ], "lines": [ { "id": "g", "primaryValue": {{p}} }, { "id": "z", "primaryValue": {{p}} }, { "id": "h", "primaryValue": 40 } ] }"""
+                : """{ "items": [], "lines": [] }""";
         return Task.FromResult(FakeHttpHandler.Json(json));
     }
 }
