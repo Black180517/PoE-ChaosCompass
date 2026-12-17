@@ -1,0 +1,53 @@
+# Coding-Standard Chaos Compass (siehe docs/coding-standard.md)
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,props,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+# Namespaces und usings
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_sort_system_directives_first = true
+csharp_using_directive_placement = outside_namespace:warning
+
+# var und Ausdrücke
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_style_readonly_field = true:warning
+dotnet_style_prefer_auto_properties = true:suggestion
+csharp_prefer_braces = true:warning
+
+# Benennung: private Felder mit _camelCase
+dotnet_naming_rule.private_fields.symbols = private_fields
+dotnet_naming_rule.private_fields.style = underscore_camel
+dotnet_naming_rule.private_fields.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+dotnet_naming_style.underscore_camel.required_prefix = _
+
+# Benennung: Interfaces mit I-Präfix
+dotnet_naming_rule.interfaces.symbols = interfaces
+dotnet_naming_rule.interfaces.style = prefix_i
+dotnet_naming_rule.interfaces.severity = warning
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefix_i.capitalization = pascal_case
+dotnet_naming_style.prefix_i.required_prefix = I
+
+# Analyzer-Anpassungen
+dotnet_diagnostic.CA1848.severity = none   # LoggerMessage-Delegates: für dieses Projekt unnötig
+dotnet_diagnostic.CA1002.severity = none   # List<T> in Entitäten (EF Core) erlaubt
+dotnet_diagnostic.CA2227.severity = none   # Setter für Collections (EF Core) erlaubt
+dotnet_diagnostic.CA1305.severity = none   # Formatierung explizit über CurrencyFormat geregelt
+dotnet_diagnostic.CA1707.severity = none   # Unterstriche in Testmethodennamen erlaubt
+dotnet_diagnostic.CA1062.severity = none   # Nullable-Referenztypen übernehmen die Null-Prüfung
+
+[tests/**.cs]
+dotnet_diagnostic.CA1861.severity = none   # Konstante Arrays in Assertions sind in Tests lesbarer

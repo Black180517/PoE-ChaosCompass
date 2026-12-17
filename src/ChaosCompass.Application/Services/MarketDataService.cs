@@ -1,0 +1,112 @@
+using ChaosCompass.Application.Ports;
+using ChaosCompass.Domain.Aggregation;
+using ChaosCompass.Domain.Calculation;
+using ChaosCompass.Domain.Model;
+
+namespace ChaosCompass.Application.Services;
+
+/// <summary>
+/// Steuert den Abruf neuer Marktdaten, deren Speicherung und die Historisierung (US-01, US-06, ADR-04).
+/// </summary>
+public class MarketDataService
+{
+    private readonly IMarketDataSource _source;
+    private readonly IMarketSnapshotRepository _snapshots;
+    private readonly IStrategyRepository _strategies;
+    private readonly IItemGroupRepository _groups;
+    private readonly TimeProvider _clock;
+
+    /// <summary>Erzeugt den Service.</summary>
+    /// <param name="source">Externe Datenquelle.</param>
+    /// <param name="snapshots">Snapshot-Repository.</param>
+    /// <param name="strategies">Strategie-Repository.</param>
+    /// <param name="groups">Gruppen-Repository.</param>
+    /// <param name="clock">Zeitquelle (in Tests austauschbar).</param>
+    public MarketDataService(
+        IMarketDataSource source,
+        IMarketSnapshotRepository snapshots,
+        IStrategyRepository strategies,
+        IItemGroupRepository groups,
+        TimeProvider clock)
+    {
+        _source = source;
+        _snapshots = snapshots;
+        _strategies = strategies;
+        _groups = groups;
+        _clock = clock;
+    }
+
+    /// <summary>Zeitpunkt des letzten gespeicherten Snapshots.</summary>
+    /// <returns>Zeitpunkt in UTC oder <c>null</c>.</returns>
+    public DateTime? GetLatestSnapshotTime() => _snapshots.GetLatest()?.TimestampUtc;
+
+    /// <summary>
+    /// Ruft neue Marktdaten ab. Bei Erfolg werden Snapshot, Gruppenwerte und Strategie-Profite historisiert.
+    /// Bei einem Fehler wird nichts gespeichert und mit dem letzten Snapshot weitergearbeitet.
+    /// Diese Methode wirft keine Ausnahmen wegen nicht erreichbarer Marktdaten (NFR-03).
+    /// </summary>
+    /// <param name="league">League-Name.</param>
+    /// <param name="cancellationToken">Abbruch-Token.</param>
+    /// <returns>Ergebnis mit Meldung für die UI.</returns>
+    public async Task<RefreshResult> RefreshAsync(string league, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(league))
+        {
+            return Failure("Bitte eine League auswählen oder eingeben.");
+        }
+
+        MarketSnapshot snapshot;
+        try
+        {
+            snapshot = await _source.FetchAsync(league.Trim(), cancellationToken).ConfigureAwait(false);
+        }
+        catch (MarketDataUnavailableException ex)
+        {
+            return Failure(ex.Message);
+        }
+
+        snapshot.League = league.Trim();
+        snapshot.TimestampUtc = _clock.GetUtcNow().UtcDateTime;
+
+        var groups = _groups.GetAll();
+        var priceTable = PriceTable.Build(snapshot, groups);
+
+        var profits = _strategies.GetAll()
+            .Select(s => (Strategy: s, Profit: ProfitCalculator.Calculate(s, priceTable)))
+            .Select(x => new ProfitHistoryEntry
+            {
+                StrategyId = x.Strategy.Id,
+                TimestampUtc = snapshot.TimestampUtc,
+                NetChaos = x.Profit.NetChaos,
+                NetDivine = x.Profit.NetDivine,
+            })
+            .ToList();
+
+        var groupValues = groups
+            .Select(g => (Group: g, Value: GroupValueAggregator.Calculate(g, snapshot.Prices)))
+            .Where(x => x.Value.HasValue)
+            .Select(x => new GroupValueHistoryEntry
+            {
+                ItemGroupId = x.Group.Id,
+                TimestampUtc = snapshot.TimestampUtc,
+                ValueChaos = x.Value!.Value,
+            })
+            .ToList();
+
+        _snapshots.AddWithHistory(snapshot, profits, groupValues);
+
+        return new RefreshResult(
+            true,
+            $"{snapshot.Prices.Count} Preise für \"{snapshot.League}\" geladen (1 Divine = {CurrencyFormat.Format(snapshot.DivineChaosRate)} Chaos).",
+            snapshot.TimestampUtc);
+    }
+
+    private RefreshResult Failure(string reason)
+    {
+        var last = _snapshots.GetLatest();
+        var fallback = last is null
+            ? " Es sind noch keine gespeicherten Marktdaten vorhanden."
+            : $" Es wird mit den gespeicherten Daten vom {last.TimestampUtc.ToLocalTime():dd.MM.yyyy HH:mm} weitergearbeitet.";
+        return new RefreshResult(false, reason + fallback, last?.TimestampUtc);
+    }
+}
