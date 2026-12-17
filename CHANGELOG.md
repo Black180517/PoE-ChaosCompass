@@ -2,6 +2,13 @@
 
 Alle wesentlichen Änderungen dieses Projekts. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.0.0] – 2026-12-18
+### Hinzugefügt
+- Traceability-Matrix (`docs/traceability.md`), Reflexion (`docs/reflexion.md`), Offenlegung der KI-Nutzung (`docs/ki-nutzung.md`).
+- README mit Installation, Start und Bedienung.
+### Geändert
+- Entwurfsdokument an den finalen Code angeglichen (Strategie mit einer Positionsliste, Repository-Methode `AddWithHistory`).
+
 ## [0.9.0] – 2026-12-18
 ### Hinzugefügt
 - Integrationstests für Repositories (SQLite) und poe.ninja-Client (simuliertes HTTP).
