@@ -32,6 +32,6 @@ Abkürzungen Code: `D` = `src/ChaosCompass.Domain`, `A` = `src/ChaosCompass.Appl
 | NFR-02 Abruf ≤ 10 s mit Ladeindikator | ADR-04, ADR-02 | `HttpClient.Timeout` = 10 s (`PoeNinjaOptions.TimeoutSeconds`), parallele Anfragen, Spinner in `Home.razor` | TC-28, MT-01 |
 | NFR-03 Fehlertoleranz | ADR-04, ADR-03 | `MarketDataUnavailableException`, `RefreshResult`, Fallback auf `GetLatest()` | TC-16, TC-21, TC-27–TC-29, AT-02, MT-02 |
 | NFR-04 Bedienbarkeit, 1 Nachkommastelle | ADR-02 | `CurrencyFormat`, Validierungsmeldungen, Autovervollständigung | TC-13, MT-05, MT-08 |
-| NFR-05 Trennung UI/Fachlogik, ≥ 80 % Coverage | ADR-01 | 4 Projekte, Ports/Interfaces, DI | Testbericht: 96,4 % Zeilen, 97,8 % Zweige |
+| NFR-05 Trennung UI/Fachlogik, ≥ 80 % Coverage | ADR-01 | 4 Projekte, Ports/Interfaces, DI | Testbericht: 96,2 % Zeilen, 94,6 % Zweige |
 | NFR-06 Datenschutz, nur lokal | ADR-02, ADR-03 | Kestrel nur auf `localhost`, SQLite-Datei, keine Telemetrie, nur lesende GET-Anfragen ohne Nutzerdaten an poe.ninja | Code-Review `PoeNinjaClient`, `appsettings.json` (`Urls`) |
 | NFR-07 C# .NET 8, Start < 5 min | ADR-02, ADR-03 | `dotnet run`, DB wird automatisch angelegt | MT-11, README |

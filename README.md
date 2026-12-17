@@ -22,7 +22,7 @@ Dann im Browser **http://localhost:5080** öffnen. Beim ersten Start wird die Da
 Beenden mit `Strg + C` im Terminal.
 
 ## Bedienung
-1. **Marktdaten laden:** Auf der Startseite den League-Namen eingeben (z. B. `Standard` oder die aktuelle Challenge-League) und **„Marktdaten aktualisieren"** klicken. Bei Fehlern (kein Internet, poe.ninja überlastet) erscheint eine Meldung und die Anwendung arbeitet mit den zuletzt gespeicherten Daten weiter.
+1. **Marktdaten laden:** Auf der Startseite den League-Namen eingeben (z. B. die aktuelle Challenge-League `Covens` oder `Standard`) und **„Marktdaten aktualisieren"** klicken. Bei Fehlern (kein Internet, poe.ninja überlastet) erscheint eine Meldung und die Anwendung arbeitet mit den zuletzt gespeicherten Daten weiter.
 2. **Item-Gruppen** (Menü „Item-Gruppen"): Gruppen wie „Reguläre Essenzen" über API-Kategorie und Namensmuster (regulärer Ausdruck) definieren. Berechnungsregel: Mittelwert oder gewichteter Durchschnitt (Gewichte je Zeile `Item-Name=Gewicht`).
 3. **Strategie anlegen** (Menü „Neue Strategie"): Titel, League, optional Quelle, dann Kosten- und Ertragspositionen pro Stunde. Eine Position ist ein Einzel-Item (mit Autovervollständigung) oder eine Gruppe.
 4. **Ranking** (Startseite): Alle Strategien absteigend nach Netto-Profit/Std. Ein Klick auf den Namen zeigt die Zusammensetzung des Ertrags und den Profitverlauf als Diagramm.
