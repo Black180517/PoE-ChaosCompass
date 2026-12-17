@@ -7,7 +7,7 @@ namespace ChaosCompass.Tests.Unit;
 /// <summary>Unit-Tests für die Berechnung von Gruppenwerten (REQ-04, AC-02.2).</summary>
 public class AggregationTests
 {
-    private static readonly IReadOnlyList<GroupWeight> NoWeights = Array.Empty<GroupWeight>();
+    private static readonly IReadOnlyList<GroupWeight> s_noWeights = Array.Empty<GroupWeight>();
 
     [Fact]
     [Trait("TC", "TC-06")]
@@ -15,14 +15,14 @@ public class AggregationTests
     {
         var items = new[] { TestData.Price("A", 2), TestData.Price("B", 4), TestData.Price("C", 9) };
 
-        Assert.Equal(5m, new MeanAggregation().Aggregate(items, NoWeights));
+        Assert.Equal(5m, new MeanAggregation().Aggregate(items, s_noWeights));
     }
 
     [Fact]
     [Trait("TC", "TC-06")]
     public void Mean_KeineItems_Null()
     {
-        Assert.Null(new MeanAggregation().Aggregate(Array.Empty<MarketPrice>(), NoWeights));
+        Assert.Null(new MeanAggregation().Aggregate(Array.Empty<MarketPrice>(), s_noWeights));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public class AggregationTests
     {
         var items = new[] { TestData.Price("A", 10), TestData.Price("B", 2) };
 
-        Assert.Equal(6m, new WeightedMeanAggregation().Aggregate(items, NoWeights));
+        Assert.Equal(6m, new WeightedMeanAggregation().Aggregate(items, s_noWeights));
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public class AggregationTests
     [Fact]
     public void WeightedMean_KeineItems_Null()
     {
-        Assert.Null(new WeightedMeanAggregation().Aggregate(Array.Empty<MarketPrice>(), NoWeights));
+        Assert.Null(new WeightedMeanAggregation().Aggregate(Array.Empty<MarketPrice>(), s_noWeights));
     }
 
     [Fact]
