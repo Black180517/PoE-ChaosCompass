@@ -2,7 +2,6 @@ using ChaosCompass.Application.Services;
 using ChaosCompass.Infrastructure;
 using ChaosCompass.Infrastructure.Persistence;
 using ChaosCompass.Web.Components;
-using ChaosCompass.Web.Seeding;
 
 // Composition Root: Hier (und nur hier) werden die Schichten verbunden (ADR-01).
 var builder = WebApplication.CreateBuilder(args);

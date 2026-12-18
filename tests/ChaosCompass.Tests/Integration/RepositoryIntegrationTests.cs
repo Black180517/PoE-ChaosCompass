@@ -125,6 +125,36 @@ public sealed class RepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
+    [Trait("TC", "TC-38")]
+    public void Seeder_BlightOilsGewichtet_UndAlteDatenbankWirdKorrigiert()
+    {
+        using (var db = _fixture.CreateContext())
+        {
+            DemoDataSeeder.Seed(db);
+            var oils = db.ItemGroups.Include(g => g.Weights).Single(g => g.Name == DemoDataSeeder.BlightOilsGroupName);
+            Assert.Equal(AggregationRule.WeightedMean, oils.Rule);
+            Assert.Equal(13, oils.Weights.Count);
+
+            // Zustand vor BUG-04 herstellen: Mittelwert ohne Gewichte
+            oils.Rule = AggregationRule.Mean;
+            oils.Weights.Clear();
+            db.SaveChanges();
+        }
+
+        using (var db = _fixture.CreateContext())
+        {
+            DemoDataSeeder.Seed(db);
+            var oils = db.ItemGroups.Include(g => g.Weights).Single(g => g.Name == DemoDataSeeder.BlightOilsGroupName);
+            Assert.Equal(AggregationRule.WeightedMean, oils.Rule);
+            Assert.Equal(4096m, oils.Weights.Single(w => w.ItemName == "Clear Oil").Weight);
+            Assert.Equal(4, db.ItemGroups.Count());
+
+            // Bereits korrigierte bzw. vom Nutzer angepasste Gruppe bleibt unverändert
+            Assert.False(DemoDataSeeder.FixBlightOils(db));
+        }
+    }
+
+    [Fact]
     [Trait("TC", "TC-25")]
     public void Snapshot_MitHistorie_GetLatestLiefertNeuesten()
     {
