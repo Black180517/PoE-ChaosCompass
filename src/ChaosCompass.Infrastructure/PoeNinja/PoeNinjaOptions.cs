@@ -30,11 +30,14 @@ public class PoeNinjaOptions
     /// <summary>Pfad der Liste aktiver Leagues (AC-01.1).</summary>
     public string LeaguesPath { get; set; } = "poe1/api/economy/leagues";
 
-    /// <summary>Abzurufende Währungs-Kategorien.</summary>
-    public IList<string> CurrencyTypes { get; } = new List<string> { "Currency", "Fragment" };
+    /// <summary>
+    /// Über die alte Stash-Währungsübersicht abzurufende Kategorien. Standardmäßig leer, weil diese Übersicht
+    /// seit Dezember 2026 nur noch wenige Einträge liefert (BUG-05); Währung und Fragmente kommen über die Exchange-Übersicht.
+    /// </summary>
+    public IList<string> CurrencyTypes { get; } = new List<string>();
 
-    /// <summary>Abzurufende Item-Kategorien.</summary>
-    public IList<string> ItemTypes { get; } = new List<string> { "Essence", "Oil", "Scarab", "Fossil", "DivinationCard" };
+    /// <summary>Über die Exchange-Übersicht abzurufende Kategorien.</summary>
+    public IList<string> ItemTypes { get; } = new List<string> { "Currency", "Fragment", "Essence", "Oil", "Scarab", "Fossil", "DivinationCard" };
 
     /// <summary>Gesamt-Timeout eines Abrufs in Sekunden (NFR-02).</summary>
     public int TimeoutSeconds { get; set; } = 10;
