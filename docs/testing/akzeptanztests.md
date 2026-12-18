@@ -16,6 +16,8 @@ Abgeleitet aus den Akzeptanzkriterien AC-01 bis AC-06.
 | AT-06 | AC-05.1, AC-05.2 | Strategien „Klein" (30 c) und „Essence Farming" (150 c) | Reihenfolge Essence Farming vor Klein; Netto 150 c = 0,8 div (gerundet); Anteil reguläre Essenzen 60 % | ✅ bestanden |
 | AT-07 | AC-06.1 | 3 Abrufe an 3 Tagen mit Essenzpreisen 3 / 2 / 1 c | 3 Profit-Datenpunkte, fallend; Gruppenverlauf 3 → 2 → 1 | ✅ bestanden |
 | AT-08 | NFR-01 | 50 Strategien mit je 13 Positionen | Ranking-Berechnung inkl. Sortierung < 500 ms (gemessen: wenige ms) | ✅ bestanden |
+| AT-09 | AC-01.1, NFR-03 | poe.ninja liefert die Leagues Covens, Hardcore Covens, Standard; danach Abruf für Covens; danach HTTP 503 | Liste mit 3 Leagues; vorausgewählt zuerst „Standard" (DefaultLeague), nach dem Abruf „Covens"; bei 503 leere Liste (freie Eingabe) mit „Covens" vorbelegt | ✅ bestanden |
+| AT-10 | AC-02.1, AC-02.2 | Gruppe „Blight Oils" (Mittelwert) mit Golden 10 c, Silver 2 c, Clear 0,1 c; danach Regel gewichtet mit Silver = 2, Golden = 1 | Vorher 4,03 c; nachher (2 × 2 + 1 × 10) / 3 = 4,67 c; Clear Oil 0 %, Silver Oil 66,67 %; Summe der Beiträge = Gruppenwert | ✅ bestanden |
 
 ## 2. Manuelle Akzeptanztests (Oberfläche)
 
@@ -33,4 +35,6 @@ Abgeleitet aus den Akzeptanzkriterien AC-01 bis AC-06.
 | MT-08 | AC-05.1, NFR-04 | Startseite mit ≥ 2 Strategien | Tabelle absteigend nach Netto-Profit; Spalten Brutto, Kosten, Netto c, Netto div; alle Werte mit genau 1 Nachkommastelle | |
 | MT-09 | AC-05.2 | Klick auf Strategienamen | Detailseite mit prozentualer Zusammensetzung des Ertrags je Item/Gruppe | |
 | MT-10 | AC-06.2 | Nach ≥ 2 Abrufen Detailseite einer Strategie öffnen, zwischen Chaos/Divine umschalten | Liniendiagramm, X-Achse Datum/Uhrzeit, Y-Achse Profit/Std. | |
+| MT-12 | AC-01.1 | Startseite öffnen (mit Internet); danach ohne Internet neu laden | Mit Internet: Auswahlliste mit den aktiven Leagues, zuletzt genutzte League vorausgewählt. Ohne Internet: Textfeld mit Hinweis „League-Liste konnte nicht geladen werden" | |
+| MT-13 | AC-02.1, AC-02.2 | Item-Gruppen → „Details" bei „Blight Oils" nach einem Abruf; Gewicht von Golden Oil auf 2 ändern, speichern | Tabelle mit Preis, Gewicht, Drop-Chance und Beitrag je Öl; Erwartungswert = Summe der Beiträge; nach dem Speichern neue Drop-Chancen und neuer Wert | |
 | MT-11 | NFR-07 | Frischer Klon des Repos → Schritte aus README | Anwendung startet in < 5 Minuten | |

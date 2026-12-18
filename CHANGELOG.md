@@ -6,10 +6,13 @@ Alle wesentlichen Änderungen dieses Projekts. Format nach [Keep a Changelog](ht
 ### Hinzugefügt
 - Traceability-Matrix (`docs/traceability.md`), Reflexion (`docs/reflexion.md`), Offenlegung der KI-Nutzung (`docs/ki-nutzung.md`).
 - README mit Installation, Start und Bedienung.
+- Detailansicht für Item-Gruppen mit Drop-Chance, Beitrag je Item und Erwartungswert; Gruppen sind jetzt bearbeitbar (#15).
+- League-Auswahl als Liste der aktiven Leagues von poe.ninja, mit Rückfall auf freie Eingabe (#16).
 ### Geändert
 - Entwurfsdokument an den finalen Code angeglichen (Strategie mit einer Positionsliste, Repository-Methode `AddWithHistory`).
 ### Behoben
 - BUG-03: Marktdaten-Abruf scheiterte mit HTTP 404, weil poe.ninja Item-Preise (Essenzen, Öle usw.) jetzt über die Exchange-Übersicht liefert. Neuer Parser für das Exchange-Format.
+- BUG-04: „Blight Oils" wurden mit dem Durchschnitt aller Öle bewertet. Jetzt gewichteter Durchschnitt der fünf wertvollsten Öle mit angenommenen Drop-Gewichten (#14).
 
 ## [0.9.0] – 2026-12-18
 ### Hinzugefügt
