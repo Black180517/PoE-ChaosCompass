@@ -19,22 +19,23 @@ public class PoeNinjaOptions
     public string ItemPath { get; set; } = "poe1/api/economy/exchange/current/overview?league={league}&type={type}";
 
     /// <summary>
-    /// Pfad für Gem-Preise über die Stash-Item-Übersicht, Platzhalter {league} und {type}.
-    /// Gems gibt es (anders als Essenzen usw.) nicht in der Exchange-Übersicht.
+    /// Pfad der Stash-Item-Übersicht, Platzhalter {league} und {type}.
+    /// Gems und Unique-Maps gibt es (anders als Essenzen usw.) nicht in der Exchange-Übersicht.
     /// </summary>
-    public string GemPath { get; set; } = "poe1/api/economy/stash/current/item/overview?league={league}&type={type}";
+    public string StashItemPath { get; set; } = "poe1/api/economy/stash/current/item/overview?league={league}&type={type}";
 
-    /// <summary>Abzurufende Gem-Kategorien.</summary>
-    public IList<string> GemTypes { get; } = new List<string> { "SkillGem" };
+    /// <summary>Über die Stash-Item-Übersicht abzurufende Kategorien (mehrere Varianten je Item möglich).</summary>
+    public IList<string> StashItemTypes { get; } = new List<string> { "SkillGem", "UniqueMap" };
 
     /// <summary>Pfad der Liste aktiver Leagues (AC-01.1).</summary>
     public string LeaguesPath { get; set; } = "poe1/api/economy/leagues";
 
     /// <summary>
-    /// Über die alte Stash-Währungsübersicht abzurufende Kategorien. Standardmäßig leer, weil diese Übersicht
-    /// seit Dezember 2026 nur noch wenige Einträge liefert (BUG-05); Währung und Fragmente kommen über die Exchange-Übersicht.
+    /// Über die alte Stash-Währungsübersicht abzurufende Kategorien. Diese Übersicht liefert seit Dezember 2026 nur noch
+    /// wenige Einträge (BUG-05), aber einige, die in der Exchange-Übersicht fehlen (z. B. Reliquary Keys).
+    /// Sie ergänzt deshalb nur: Bei gleichem Namen gilt der Exchange-Preis.
     /// </summary>
-    public IList<string> CurrencyTypes { get; } = new List<string>();
+    public IList<string> CurrencyTypes { get; } = new List<string> { "Fragment" };
 
     /// <summary>Über die Exchange-Übersicht abzurufende Kategorien.</summary>
     public IList<string> ItemTypes { get; } = new List<string> { "Currency", "Fragment", "Essence", "Oil", "Scarab", "Fossil", "DivinationCard" };

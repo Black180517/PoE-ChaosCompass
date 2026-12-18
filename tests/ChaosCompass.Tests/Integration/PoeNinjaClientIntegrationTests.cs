@@ -8,7 +8,7 @@ namespace ChaosCompass.Tests.Integration;
 /// <summary>Integrationstests des poe.ninja-Clients mit simuliertem HTTP (REQ-01, REQ-02, NFR-03, ADR-04).</summary>
 public class PoeNinjaClientIntegrationTests
 {
-    private const string CurrencyJson = """{ "lines": [ { "currencyTypeName": "Divine Orb", "chaosEquivalent": 150 } ] }""";
+    private const string CurrencyJson = """{ "lines": [ { "currencyTypeName": "Divine Orb", "chaosEquivalent": 150 }, { "currencyTypeName": "Golden Oil", "chaosEquivalent": 99 } ] }""";
     private const string ItemJson = """{ "core": { "primary": "chaos" }, "items": [ { "id": "golden-oil", "name": "Golden Oil" } ], "lines": [ { "id": "golden-oil", "primaryValue": 8 } ] }""";
 
     private const string GemJson = """{ "lines": [ { "name": "Greater Multistrike Support", "chaosValue": 50, "gemLevel": 1 } ] }""";
@@ -20,6 +20,8 @@ public class PoeNinjaClientIntegrationTests
         options.CurrencyTypes.Add("Currency");
         options.ItemTypes.Clear();
         options.ItemTypes.Add("Oil");
+        options.StashItemTypes.Clear();
+        options.StashItemTypes.Add("SkillGem");
         var http = new HttpClient(handler) { BaseAddress = options.BaseUrl, Timeout = timeout ?? TimeSpan.FromSeconds(10) };
         return new PoeNinjaClient(http, Options.Create(options));
     }
@@ -38,6 +40,7 @@ public class PoeNinjaClientIntegrationTests
         Assert.Contains(snapshot.Prices, p => p.ItemName == "Golden Oil" && p.ChaosValue == 8m && p.Category == "Oil");
         Assert.Contains(snapshot.Prices, p => p.ItemName == "Chaos Orb" && p.ChaosValue == 1m);
         Assert.Contains(snapshot.Prices, p => p.ItemName == "Greater Multistrike Support" && p.ChaosValue == 50m && p.Category == "SkillGem");
+        Assert.Single(snapshot.Prices, p => p.ItemName == "Golden Oil"); // Exchange-Preis hat Vorrang, keine Duplikate
         Assert.Equal(3, handler.Requests.Count);
         Assert.All(handler.Requests, u => Assert.Contains("league=Settlers%20of%20Kalguur", u.Query, StringComparison.Ordinal));
     }

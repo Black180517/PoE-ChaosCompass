@@ -36,9 +36,11 @@ public sealed class AcceptanceTests : IDisposable
         Assert.Equal(200m, _sys.Ranking.GetCurrentPriceTable().DivineChaosRate);
         Assert.All(_sys.Handler.Requests, r => Assert.Contains("league=Settlers", r.Query, StringComparison.Ordinal));
 
-        // BUG-05: Währung und Fragmente kommen über die Exchange-Übersicht, die alte Währungsübersicht wird nicht mehr genutzt
+        // BUG-05: Währung und Fragmente kommen über die Exchange-Übersicht; Gems und Unique-Maps über die Stash-Item-Übersicht
+        Assert.Contains(_sys.Handler.Requests, r => r.AbsolutePath.Contains("/exchange/", StringComparison.Ordinal) && r.Query.Contains("type=Currency", StringComparison.Ordinal));
         Assert.Contains(_sys.Handler.Requests, r => r.AbsolutePath.Contains("/exchange/", StringComparison.Ordinal) && r.Query.Contains("type=Fragment", StringComparison.Ordinal));
-        Assert.DoesNotContain(_sys.Handler.Requests, r => r.AbsolutePath.Contains("/currency/overview", StringComparison.Ordinal));
+        Assert.DoesNotContain(_sys.Handler.Requests, r => r.AbsolutePath.Contains("/currency/overview", StringComparison.Ordinal) && r.Query.Contains("type=Currency", StringComparison.Ordinal));
+        Assert.Contains(_sys.Handler.Requests, r => r.AbsolutePath.Contains("/item/overview", StringComparison.Ordinal) && r.Query.Contains("type=UniqueMap", StringComparison.Ordinal));
     }
 
     [Fact]
