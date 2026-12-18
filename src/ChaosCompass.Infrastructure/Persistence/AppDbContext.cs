@@ -30,6 +30,9 @@ public class AppDbContext : DbContext
     /// <summary>Eigene Preise.</summary>
     public DbSet<ManualPrice> ManualPrices => Set<ManualPrice>();
 
+    /// <summary>Bereits eingespielte einmalige Startdaten.</summary>
+    public DbSet<SeedMarker> SeedMarkers => Set<SeedMarker>();
+
     /// <summary>Gruppenwert-Historie.</summary>
     public DbSet<GroupValueHistoryEntry> GroupValueHistory => Set<GroupValueHistoryEntry>();
 
@@ -75,6 +78,12 @@ public class AppDbContext : DbContext
             e.Property(p => p.ItemName).IsRequired().HasMaxLength(200);
             e.Property(p => p.Category).IsRequired().HasMaxLength(100);
             e.HasIndex(p => p.ItemName).IsUnique();
+        });
+
+        modelBuilder.Entity<SeedMarker>(e =>
+        {
+            e.ToTable("SeedMarker");
+            e.HasKey(m => m.Name);
         });
 
         modelBuilder.Entity<ProfitHistoryEntry>(e =>

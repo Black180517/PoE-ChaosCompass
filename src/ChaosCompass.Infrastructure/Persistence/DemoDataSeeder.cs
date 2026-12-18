@@ -37,6 +37,7 @@ public static class DemoDataSeeder
         if (db.ItemGroups.Any() || db.Strategies.Any())
         {
             FixBlightOils(db);
+            AddFearedExampleOnce(db);
             return;
         }
 
@@ -60,6 +61,36 @@ public static class DemoDataSeeder
         });
 
         db.SaveChanges();
+        AddFearedExampleOnce(db);
+    }
+
+    /// <summary>
+    /// Legt die Beispielstrategie "The Feared" samt eigener Startpreise genau einmal an.
+    /// Wurde sie bereits eingespielt (auch wenn der Nutzer sie danach gelöscht hat), passiert nichts.
+    /// Vorhandene eigene Preise mit gleichem Namen werden nicht überschrieben.
+    /// </summary>
+    /// <param name="db">Datenbankkontext.</param>
+    /// <returns><c>true</c>, wenn die Daten eingespielt wurden.</returns>
+    public static bool AddFearedExampleOnce(AppDbContext db)
+    {
+        const string marker = "feared-example-v1";
+        if (db.SeedMarkers.Any(m => m.Name == marker))
+        {
+            return false;
+        }
+
+        var now = DateTime.UtcNow;
+        if (!db.Strategies.Any(s => s.Title == FearedExample.Title))
+        {
+            db.Strategies.Add(FearedExample.CreateStrategy());
+        }
+
+        var existing = db.ManualPrices.Select(p => p.ItemName).ToList();
+        db.ManualPrices.AddRange(FearedExample.CreateManualPrices(now)
+            .Where(p => !existing.Contains(p.ItemName, StringComparer.OrdinalIgnoreCase)));
+        db.SeedMarkers.Add(new SeedMarker { Name = marker, AppliedUtc = now });
+        db.SaveChanges();
+        return true;
     }
 
     /// <summary>
