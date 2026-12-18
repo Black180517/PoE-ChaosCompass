@@ -80,7 +80,7 @@ public sealed class SystemFixture : IDisposable
         var p = EssencePrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var d = DivineRate.ToString(System.Globalization.CultureInfo.InvariantCulture);
         string json = q.Contains("type=Currency", StringComparison.Ordinal)
-            ? $$"""{ "lines": [ { "currencyTypeName": "Divine Orb", "chaosEquivalent": {{d}} }, { "currencyTypeName": "Vivid Crystallised Lifeforce", "chaosEquivalent": 0.1 } ] }"""
+            ? $$"""{ "core": { "primary": "chaos" }, "items": [ { "id": "div", "name": "Divine Orb" }, { "id": "vl", "name": "Vivid Crystallised Lifeforce" } ], "lines": [ { "id": "div", "primaryValue": {{d}} }, { "id": "vl", "primaryValue": 0.1 } ] }"""
             : q.Contains("type=Essence", StringComparison.Ordinal)
                 ? $$"""{ "core": { "primary": "chaos" }, "items": [ { "id": "g", "name": "Deafening Essence of Greed" }, { "id": "z", "name": "Deafening Essence of Zeal" }, { "id": "h", "name": "Essence of Horror" } ], "lines": [ { "id": "g", "primaryValue": {{p}} }, { "id": "z", "primaryValue": {{p}} }, { "id": "h", "primaryValue": 40 } ] }"""
                 : q.Contains("type=Oil", StringComparison.Ordinal)

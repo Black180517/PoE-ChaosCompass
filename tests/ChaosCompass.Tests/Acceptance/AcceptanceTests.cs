@@ -35,6 +35,10 @@ public sealed class AcceptanceTests : IDisposable
         Assert.Equal(_sys.Clock.Now.UtcDateTime, _sys.MarketData.GetLatestSnapshotTime());
         Assert.Equal(200m, _sys.Ranking.GetCurrentPriceTable().DivineChaosRate);
         Assert.All(_sys.Handler.Requests, r => Assert.Contains("league=Settlers", r.Query, StringComparison.Ordinal));
+
+        // BUG-05: Währung und Fragmente kommen über die Exchange-Übersicht, die alte Währungsübersicht wird nicht mehr genutzt
+        Assert.Contains(_sys.Handler.Requests, r => r.AbsolutePath.Contains("/exchange/", StringComparison.Ordinal) && r.Query.Contains("type=Fragment", StringComparison.Ordinal));
+        Assert.DoesNotContain(_sys.Handler.Requests, r => r.AbsolutePath.Contains("/currency/overview", StringComparison.Ordinal));
     }
 
     [Fact]
