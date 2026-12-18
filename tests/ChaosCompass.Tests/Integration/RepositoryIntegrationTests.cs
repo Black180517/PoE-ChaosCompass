@@ -133,7 +133,7 @@ public sealed class RepositoryIntegrationTests : IDisposable
             DemoDataSeeder.Seed(db);
             var oils = db.ItemGroups.Include(g => g.Weights).Single(g => g.Name == DemoDataSeeder.BlightOilsGroupName);
             Assert.Equal(AggregationRule.WeightedMean, oils.Rule);
-            Assert.Equal(13, oils.Weights.Count);
+            Assert.Equal(5, oils.Weights.Count);
 
             // Zustand vor BUG-04 herstellen: Mittelwert ohne Gewichte
             oils.Rule = AggregationRule.Mean;
@@ -146,7 +146,8 @@ public sealed class RepositoryIntegrationTests : IDisposable
             DemoDataSeeder.Seed(db);
             var oils = db.ItemGroups.Include(g => g.Weights).Single(g => g.Name == DemoDataSeeder.BlightOilsGroupName);
             Assert.Equal(AggregationRule.WeightedMean, oils.Rule);
-            Assert.Equal(4096m, oils.Weights.Single(w => w.ItemName == "Clear Oil").Weight);
+            Assert.Equal(16m, oils.Weights.Single(w => w.ItemName == "Crimson Oil").Weight);
+            Assert.DoesNotContain(oils.Weights, w => w.ItemName == "Clear Oil");
             Assert.Equal(4, db.ItemGroups.Count());
 
             // Bereits korrigierte bzw. vom Nutzer angepasste Gruppe bleibt unverändert
