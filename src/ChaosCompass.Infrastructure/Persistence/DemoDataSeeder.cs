@@ -11,22 +11,15 @@ public static class DemoDataSeeder
     public const string BlightOilsGroupName = "Blight Oils";
 
     /// <summary>
-    /// Angenommene Drop-Gewichte der 13 Standard-Öle (BUG-04).
+    /// Angenommene Drop-Gewichte der fünf seltensten Standard-Öle (BUG-04).
     /// Offizielle Drop-Gewichte veröffentlicht Grinding Gear Games nicht. Laut PoE-Wiki bilden die Öle eine
-    /// Stufenfolge nach Seltenheit (Clear Oil ab Monsterlevel 1 bis Golden Oil ab Level 80). Angenommen wird,
-    /// dass sich die Häufigkeit je Stufe halbiert. Die Werte lassen sich in der Detailansicht der Gruppe ändern.
-    /// Sonder-Öle (Prismatic, Tainted, Reflective) haben kein Gewicht und gehen daher nicht in den Wert ein.
+    /// Stufenfolge nach Seltenheit (Clear Oil ab Monsterlevel 1 bis Golden Oil ab Level 80).
+    /// Annahme: Es zählen nur die fünf wertvollsten Stufen, jede Stufe dropt halb so oft wie die nächsthäufigere.
+    /// Günstigere Öle und Sonder-Öle (Prismatic, Tainted, Reflective) haben kein Gewicht und gehen nicht in den Wert ein.
+    /// Die Werte lassen sich in der Detailansicht der Gruppe ändern.
     /// </summary>
     public static readonly IReadOnlyList<(string ItemName, decimal Weight)> BlightOilWeights = new[]
     {
-        ("Clear Oil", 4096m),
-        ("Sepia Oil", 2048m),
-        ("Amber Oil", 1024m),
-        ("Verdant Oil", 512m),
-        ("Teal Oil", 256m),
-        ("Azure Oil", 128m),
-        ("Indigo Oil", 64m),
-        ("Violet Oil", 32m),
         ("Crimson Oil", 16m),
         ("Black Oil", 8m),
         ("Opalescent Oil", 4m),
