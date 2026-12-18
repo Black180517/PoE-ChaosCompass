@@ -1,5 +1,6 @@
 using ChaosCompass.Application.Ports;
 using ChaosCompass.Domain.Calculation;
+using ChaosCompass.Domain.Model;
 
 namespace ChaosCompass.Application.Services;
 
@@ -11,24 +12,33 @@ public class RankingService
     private readonly IStrategyRepository _strategies;
     private readonly IItemGroupRepository _groups;
     private readonly IMarketSnapshotRepository _snapshots;
+    private readonly IManualPriceRepository _manualPrices;
 
     /// <summary>Erzeugt den Service.</summary>
     /// <param name="strategies">Strategie-Repository.</param>
     /// <param name="groups">Gruppen-Repository.</param>
     /// <param name="snapshots">Snapshot-Repository.</param>
-    public RankingService(IStrategyRepository strategies, IItemGroupRepository groups, IMarketSnapshotRepository snapshots)
+    /// <param name="manualPrices">Eigene Preise.</param>
+    public RankingService(IStrategyRepository strategies, IItemGroupRepository groups, IMarketSnapshotRepository snapshots, IManualPriceRepository manualPrices)
     {
+        _manualPrices = manualPrices;
         _strategies = strategies;
         _groups = groups;
         _snapshots = snapshots;
     }
 
-    /// <summary>Baut die Preistabelle aus dem letzten Snapshot.</summary>
-    /// <returns>Preistabelle (leer, wenn noch keine Marktdaten vorhanden sind).</returns>
+    /// <summary>Baut die Preistabelle aus dem letzten Snapshot und den eigenen Preisen.</summary>
+    /// <returns>Preistabelle (leer, wenn weder Marktdaten noch eigene Preise vorhanden sind).</returns>
     public PriceTable GetCurrentPriceTable()
     {
         var snapshot = _snapshots.GetLatest();
-        return snapshot is null ? PriceTable.Empty : PriceTable.Build(snapshot, _groups.GetAll());
+        var manual = _manualPrices.GetAll();
+        if (snapshot is null && manual.Count == 0)
+        {
+            return PriceTable.Empty;
+        }
+
+        return PriceTable.Build(snapshot ?? new MarketSnapshot(), _groups.GetAll(), manual);
     }
 
     /// <summary>

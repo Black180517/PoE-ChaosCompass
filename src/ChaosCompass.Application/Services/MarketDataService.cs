@@ -14,6 +14,7 @@ public class MarketDataService
     private readonly IMarketSnapshotRepository _snapshots;
     private readonly IStrategyRepository _strategies;
     private readonly IItemGroupRepository _groups;
+    private readonly IManualPriceRepository _manualPrices;
     private readonly TimeProvider _clock;
 
     /// <summary>Erzeugt den Service.</summary>
@@ -21,18 +22,21 @@ public class MarketDataService
     /// <param name="snapshots">Snapshot-Repository.</param>
     /// <param name="strategies">Strategie-Repository.</param>
     /// <param name="groups">Gruppen-Repository.</param>
+    /// <param name="manualPrices">Eigene Preise (fließen in die Historie ein).</param>
     /// <param name="clock">Zeitquelle (in Tests austauschbar).</param>
     public MarketDataService(
         IMarketDataSource source,
         IMarketSnapshotRepository snapshots,
         IStrategyRepository strategies,
         IItemGroupRepository groups,
+        IManualPriceRepository manualPrices,
         TimeProvider clock)
     {
         _source = source;
         _snapshots = snapshots;
         _strategies = strategies;
         _groups = groups;
+        _manualPrices = manualPrices;
         _clock = clock;
     }
 
@@ -108,7 +112,9 @@ public class MarketDataService
         snapshot.TimestampUtc = _clock.GetUtcNow().UtcDateTime;
 
         var groups = _groups.GetAll();
-        var priceTable = PriceTable.Build(snapshot, groups);
+        var manual = _manualPrices.GetAll();
+        var priceTable = PriceTable.Build(snapshot, groups, manual);
+        var allPrices = PriceTable.Merge(snapshot.Prices, manual);
 
         var profits = _strategies.GetAll()
             .Select(s => (Strategy: s, Profit: ProfitCalculator.Calculate(s, priceTable)))
@@ -122,7 +128,7 @@ public class MarketDataService
             .ToList();
 
         var groupValues = groups
-            .Select(g => (Group: g, Value: GroupValueAggregator.Calculate(g, snapshot.Prices)))
+            .Select(g => (Group: g, Value: GroupValueAggregator.Calculate(g, allPrices)))
             .Where(x => x.Value.HasValue)
             .Select(x => new GroupValueHistoryEntry
             {

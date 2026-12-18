@@ -51,6 +51,31 @@ public sealed class InMemoryItemGroupRepository : IItemGroupRepository
     public void Delete(int id) => Items.RemoveAll(g => g.Id == id);
 }
 
+/// <summary>Fake-Repository für eigene Preise.</summary>
+public sealed class InMemoryManualPriceRepository : IManualPriceRepository
+{
+    public List<ManualPrice> Items { get; } = new();
+
+    public IReadOnlyList<ManualPrice> GetAll() => Items.OrderBy(p => p.ItemName, StringComparer.OrdinalIgnoreCase).ToList();
+
+    public void Upsert(ManualPrice price)
+    {
+        var existing = Items.FindIndex(p => string.Equals(p.ItemName, price.ItemName, StringComparison.OrdinalIgnoreCase));
+        if (existing >= 0)
+        {
+            price.Id = Items[existing].Id;
+            Items[existing] = price;
+        }
+        else
+        {
+            price.Id = Items.Count == 0 ? 1 : Items.Max(p => p.Id) + 1;
+            Items.Add(price);
+        }
+    }
+
+    public void Delete(int id) => Items.RemoveAll(p => p.Id == id);
+}
+
 /// <summary>Fake-Repository für Snapshots und Historie.</summary>
 public sealed class InMemorySnapshotRepository : IMarketSnapshotRepository
 {

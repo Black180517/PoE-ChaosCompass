@@ -11,10 +11,11 @@ public class ServiceTests
     private readonly InMemoryStrategyRepository _strategies = new();
     private readonly InMemoryItemGroupRepository _groups = new();
     private readonly InMemorySnapshotRepository _snapshots = new();
+    private readonly InMemoryManualPriceRepository _manual = new();
     private readonly StubMarketDataSource _source = new();
     private readonly FixedTimeProvider _clock = new();
 
-    private MarketDataService MarketData => new(_source, _snapshots, _strategies, _groups, _clock);
+    private MarketDataService MarketData => new(_source, _snapshots, _strategies, _groups, _manual, _clock);
 
     [Fact]
     [Trait("TC", "TC-17")]
@@ -56,7 +57,7 @@ public class ServiceTests
     [Trait("TC", "TC-18")]
     public void ItemGroupService_Create_DoppelterName_Fehler()
     {
-        var service = new ItemGroupService(_groups, _snapshots);
+        var service = new ItemGroupService(_groups, _snapshots, _manual);
         service.Create(TestData.RegularEssences());
 
         var ex = Assert.Throws<ValidationFailedException>(() => service.Create(TestData.RegularEssences()));
@@ -68,7 +69,7 @@ public class ServiceTests
     [Trait("TC", "TC-18")]
     public void ItemGroupService_ZeigtAktuellenWert()
     {
-        var service = new ItemGroupService(_groups, _snapshots);
+        var service = new ItemGroupService(_groups, _snapshots, _manual);
         service.Create(TestData.CorruptedEssences());
         _snapshots.AddWithHistory(TestData.Snapshot(), Array.Empty<ProfitHistoryEntry>(), Array.Empty<GroupValueHistoryEntry>());
 
@@ -84,7 +85,7 @@ public class ServiceTests
     [Trait("TC", "TC-35")]
     public void ItemGroupService_Update_AendertGruppe_UndPrueftNamen()
     {
-        var service = new ItemGroupService(_groups, _snapshots);
+        var service = new ItemGroupService(_groups, _snapshots, _manual);
         service.Create(TestData.RegularEssences());
         var id = service.Create(TestData.CorruptedEssences());
 
@@ -110,7 +111,7 @@ public class ServiceTests
     [Trait("TC", "TC-36")]
     public void ItemGroupService_GetDetail_ErwartungswertUndAufschluesselung()
     {
-        var service = new ItemGroupService(_groups, _snapshots);
+        var service = new ItemGroupService(_groups, _snapshots, _manual);
         var id = service.Create(TestData.CorruptedEssences());
         _snapshots.AddWithHistory(TestData.Snapshot(), Array.Empty<ProfitHistoryEntry>(), Array.Empty<GroupValueHistoryEntry>());
 
@@ -137,7 +138,7 @@ public class ServiceTests
     [Fact]
     public void ItemGroupService_OhneSnapshot_KeinWert()
     {
-        var service = new ItemGroupService(_groups, _snapshots);
+        var service = new ItemGroupService(_groups, _snapshots, _manual);
         service.Create(TestData.CorruptedEssences());
 
         Assert.Null(service.GetAllWithCurrentValue()[0].CurrentValueChaos);
@@ -154,7 +155,7 @@ public class ServiceTests
         _strategies.Add(TestData.EssenceStrategy(0));
         _strategies.Add(new Strategy { Title = "Mittel", League = "L", Positions = { TestData.Item(PositionKind.Yield, "Golden Oil", 5) } });
 
-        var ranking = new RankingService(_strategies, _groups, _snapshots).GetRanking();
+        var ranking = new RankingService(_strategies, _groups, _snapshots, _manual).GetRanking();
 
         Assert.Equal(new[] { "Essence Farming", "Mittel", "Schlecht" }, ranking.Select(r => r.Title));
     }
@@ -163,7 +164,7 @@ public class ServiceTests
     public void RankingService_OhneSnapshot_LeerePreistabelle()
     {
         _strategies.Add(TestData.EssenceStrategy(0));
-        var service = new RankingService(_strategies, _groups, _snapshots);
+        var service = new RankingService(_strategies, _groups, _snapshots, _manual);
 
         Assert.Equal(0m, service.GetCurrentPriceTable().DivineChaosRate);
         Assert.Equal(3, service.GetProfit(1)!.MissingPrices.Count);

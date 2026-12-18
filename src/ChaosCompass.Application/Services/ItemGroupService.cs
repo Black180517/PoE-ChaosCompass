@@ -1,5 +1,6 @@
 using ChaosCompass.Application.Ports;
 using ChaosCompass.Domain.Aggregation;
+using ChaosCompass.Domain.Calculation;
 using ChaosCompass.Domain.Model;
 
 namespace ChaosCompass.Application.Services;
@@ -27,12 +28,15 @@ public class ItemGroupService
 {
     private readonly IItemGroupRepository _groups;
     private readonly IMarketSnapshotRepository _snapshots;
+    private readonly IManualPriceRepository _manualPrices;
 
     /// <summary>Erzeugt den Service.</summary>
     /// <param name="groups">Gruppen-Repository.</param>
     /// <param name="snapshots">Snapshot-Repository.</param>
-    public ItemGroupService(IItemGroupRepository groups, IMarketSnapshotRepository snapshots)
+    /// <param name="manualPrices">Eigene Preise.</param>
+    public ItemGroupService(IItemGroupRepository groups, IMarketSnapshotRepository snapshots, IManualPriceRepository manualPrices)
     {
+        _manualPrices = manualPrices;
         _groups = groups;
         _snapshots = snapshots;
     }
@@ -80,9 +84,12 @@ public class ItemGroupService
             return null;
         }
 
-        var prices = _snapshots.GetLatest()?.Prices ?? new List<MarketPrice>();
+        var prices = CurrentPrices();
         return new GroupDetailView(group, GroupValueAggregator.Calculate(group, prices), GroupBreakdown.Calculate(group, prices));
     }
+
+    private List<MarketPrice> CurrentPrices() =>
+        PriceTable.Merge(_snapshots.GetLatest()?.Prices ?? new List<MarketPrice>(), _manualPrices.GetAll());
 
     private void EnsureValid(ItemGroup group)
     {
@@ -106,7 +113,7 @@ public class ItemGroupService
     /// <returns>Gruppen mit Werten.</returns>
     public IReadOnlyList<GroupValueView> GetAllWithCurrentValue()
     {
-        var prices = _snapshots.GetLatest()?.Prices ?? new List<MarketPrice>();
+        var prices = CurrentPrices();
         return _groups.GetAll()
             .Select(g => new GroupValueView(g, GroupValueAggregator.Calculate(g, prices), prices.Count(g.Matches)))
             .ToList();

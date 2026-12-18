@@ -193,6 +193,33 @@ public sealed class AcceptanceTests : IDisposable
     }
 
     [Fact]
+    [Trait("AT", "AT-11")]
+    public async Task AT11_EigenePreise_FuerItemsOhnePoeNinjaPreis()
+    {
+        var strategy = TestData.EssenceStrategy(0);
+        strategy.Positions.Clear();
+        strategy.Positions.Add(TestData.Item(PositionKind.Cost, "Chaos Orb", 100));
+        strategy.Positions.Add(TestData.Item(PositionKind.Yield, "Watcher's Eye", 0.5m));
+        strategy.Positions.Add(TestData.Item(PositionKind.Yield, "Golden Oil", 1));
+        var id = _sys.Strategies.Create(strategy);
+        await _sys.MarketData.RefreshAsync("Covens");
+
+        // Ohne eigenen Preis fehlt das Unique: 10 - 100 = -90
+        var before = _sys.Ranking.GetProfit(id)!;
+        Assert.Equal(-90m, before.NetChaos);
+        Assert.Contains("Watcher's Eye", before.MissingPrices);
+
+        // Eigener Preis für das Unique, Golden Oil wird überschrieben: 0,5 × 1000 + 30 - 100 = 430
+        _sys.ManualPrices.Save(new ManualPrice { ItemName = "Watcher's Eye", ChaosValue = 1000, Note = "unidentifiziert" });
+        _sys.ManualPrices.Save(new ManualPrice { ItemName = "Golden Oil", Category = "Oil", ChaosValue = 30 });
+
+        var after = _sys.Ranking.GetProfit(id)!;
+        Assert.Equal(430m, after.NetChaos);
+        Assert.Empty(after.MissingPrices);
+        Assert.Contains("Watcher's Eye", _sys.Ranking.GetCurrentPriceTable().ItemNames);
+    }
+
+    [Fact]
     [Trait("AT", "AT-08")]
     [Trait("NFR", "NFR-01")]
     public async Task AT08_Performance_50StrategienUnter500ms()

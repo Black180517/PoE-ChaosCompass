@@ -27,12 +27,14 @@ public sealed class SystemFixture : IDisposable
         var strategies = new EfStrategyRepository(_context);
         var groups = new EfItemGroupRepository(_context);
         var snapshots = new EfMarketSnapshotRepository(_context);
+        var manual = new EfManualPriceRepository(_context);
 
         Strategies = new StrategyService(strategies);
-        Groups = new ItemGroupService(groups, snapshots);
-        Ranking = new RankingService(strategies, groups, snapshots);
+        Groups = new ItemGroupService(groups, snapshots, manual);
+        Ranking = new RankingService(strategies, groups, snapshots, manual);
         History = new HistoryService(snapshots);
-        MarketData = new MarketDataService(client, snapshots, strategies, groups, Clock);
+        MarketData = new MarketDataService(client, snapshots, strategies, groups, manual, Clock);
+        ManualPrices = new ManualPriceService(manual, Clock);
     }
 
     public FixedTimeProvider Clock { get; } = new();
@@ -42,6 +44,7 @@ public sealed class SystemFixture : IDisposable
     public RankingService Ranking { get; }
     public HistoryService History { get; }
     public MarketDataService MarketData { get; }
+    public ManualPriceService ManualPrices { get; }
 
     /// <summary>Simulierter HTTP-Status (z. B. 503 für Ausfall).</summary>
     public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;

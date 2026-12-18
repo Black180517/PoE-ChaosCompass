@@ -156,6 +156,52 @@ public sealed class RepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
+    [Trait("TC", "TC-45")]
+    public void EigenePreise_UpsertNachName_Loeschen()
+    {
+        using (var db = _fixture.CreateContext())
+        {
+            var repo = new EfManualPriceRepository(db);
+            repo.Upsert(new ManualPrice { ItemName = "Watcher's Eye", ChaosValue = 4000, Note = "alt" });
+            repo.Upsert(new ManualPrice { ItemName = "WATCHER'S EYE", ChaosValue = 5000, Note = "neu" });
+            repo.Upsert(new ManualPrice { ItemName = "Awakened Multistrike Support", ChaosValue = 900 });
+        }
+
+        using (var db = _fixture.CreateContext())
+        {
+            var repo = new EfManualPriceRepository(db);
+            var all = repo.GetAll();
+            Assert.Equal(2, all.Count);
+            Assert.Equal("Awakened Multistrike Support", all[0].ItemName);
+            Assert.Equal(5000m, all[1].ChaosValue);
+            Assert.Equal("neu", all[1].Note);
+
+            repo.Delete(all[0].Id);
+            repo.Delete(999);
+            Assert.Single(repo.GetAll());
+        }
+    }
+
+    [Fact]
+    [Trait("TC", "TC-46")]
+    public void SchemaUpdater_ErgaenztFehlendeTabelle_OhneDatenZuVerlieren()
+    {
+        using var db = _fixture.CreateContext();
+        db.ItemGroups.Add(new ItemGroup { Name = "Bestand", Category = "Oil" });
+        db.SaveChanges();
+
+        // Datenbank einer älteren Version simulieren: Tabelle für eigene Preise fehlt
+        db.Database.ExecuteSqlRaw("DROP TABLE ManualPrice");
+
+        SchemaUpdater.AddMissingTables(db);
+        SchemaUpdater.AddMissingTables(db); // mehrfach aufrufbar
+
+        new EfManualPriceRepository(db).Upsert(new ManualPrice { ItemName = "Watcher's Eye", ChaosValue = 1 });
+        Assert.Single(new EfManualPriceRepository(db).GetAll());
+        Assert.Equal("Bestand", db.ItemGroups.AsNoTracking().Single().Name);
+    }
+
+    [Fact]
     [Trait("TC", "TC-25")]
     public void Snapshot_MitHistorie_GetLatestLiefertNeuesten()
     {

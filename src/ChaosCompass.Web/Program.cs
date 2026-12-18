@@ -15,6 +15,7 @@ builder.Services.AddScoped<ItemGroupService>();
 builder.Services.AddScoped<RankingService>();
 builder.Services.AddScoped<HistoryService>();
 builder.Services.AddScoped<MarketDataService>();
+builder.Services.AddScoped<ManualPriceService>();
 
 var app = builder.Build();
 
@@ -23,6 +24,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+    SchemaUpdater.AddMissingTables(db);
     DemoDataSeeder.Seed(db);
 }
 
