@@ -122,6 +122,19 @@ public class ServiceTests
     }
 
     [Fact]
+    [Trait("TC", "TC-40")]
+    public async Task MarketDataService_Leagues_FehlerLiefertLeereListe_VorauswahlMitFallback()
+    {
+        Assert.Equal(3, (await MarketData.GetLeaguesAsync()).Count);
+        Assert.Equal("Standard", MarketData.ChooseLeague(_source.Leagues, "Standard"));
+        Assert.Equal("Covens", MarketData.ChooseLeague(_source.Leagues, "Unbekannt"));
+        Assert.Equal("Standard", MarketData.ChooseLeague(Array.Empty<string>(), "Standard"));
+
+        _source.Error = new MarketDataUnavailableException("offline");
+        Assert.Empty(await MarketData.GetLeaguesAsync());
+    }
+
+    [Fact]
     public void ItemGroupService_OhneSnapshot_KeinWert()
     {
         var service = new ItemGroupService(_groups, _snapshots);

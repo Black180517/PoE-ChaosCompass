@@ -41,6 +41,45 @@ public class MarketDataService
     public DateTime? GetLatestSnapshotTime() => _snapshots.GetLatest()?.TimestampUtc;
 
     /// <summary>
+    /// Liefert die aktiven Leagues für die Auswahlliste (AC-01.1).
+    /// Ist poe.ninja nicht erreichbar, wird eine leere Liste geliefert und die Oberfläche
+    /// fällt auf die freie Eingabe zurück (NFR-03).
+    /// </summary>
+    /// <param name="cancellationToken">Abbruch-Token.</param>
+    /// <returns>League-Namen oder eine leere Liste.</returns>
+    public async Task<IReadOnlyList<string>> GetLeaguesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _source.GetLeaguesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (MarketDataUnavailableException)
+        {
+            return Array.Empty<string>();
+        }
+    }
+
+    /// <summary>
+    /// Wählt die vorausgewählte League: die League des letzten Snapshots, sonst die konfigurierte Standard-League,
+    /// sonst die erste aktive League.
+    /// </summary>
+    /// <param name="leagues">Aktive Leagues (darf leer sein).</param>
+    /// <param name="defaultLeague">Konfigurierte Standard-League.</param>
+    /// <returns>Vorauszuwählender League-Name.</returns>
+    public string ChooseLeague(IReadOnlyList<string> leagues, string defaultLeague)
+    {
+        var last = _snapshots.GetLatest()?.League;
+        if (leagues.Count == 0)
+        {
+            return string.IsNullOrWhiteSpace(last) ? defaultLeague : last;
+        }
+
+        return leagues.FirstOrDefault(l => string.Equals(l, last, StringComparison.OrdinalIgnoreCase))
+            ?? leagues.FirstOrDefault(l => string.Equals(l, defaultLeague, StringComparison.OrdinalIgnoreCase))
+            ?? leagues[0];
+    }
+
+    /// <summary>
     /// Ruft neue Marktdaten ab. Bei Erfolg werden Snapshot, Gruppenwerte und Strategie-Profite historisiert.
     /// Bei einem Fehler wird nichts gespeichert und mit dem letzten Snapshot weitergearbeitet.
     /// Diese Methode wirft keine Ausnahmen wegen nicht erreichbarer Marktdaten (NFR-03).

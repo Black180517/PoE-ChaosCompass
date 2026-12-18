@@ -11,7 +11,19 @@
 <section class="panel">
     <div class="row">
         <label for="league">League:</label>
-        <input id="league" @bind="_league" placeholder="z. B. Standard" />
+        @if (_leagues.Count > 0)
+        {
+            <select id="league" @bind="_league">
+                @foreach (var league in _leagues)
+                {
+                    <option value="@league">@league</option>
+                }
+            </select>
+        }
+        else
+        {
+            <input id="league" @bind="_league" placeholder="z. B. Standard" />
+        }
         <button @onclick="RefreshAsync" disabled="@_loading">Marktdaten aktualisieren</button>
         @if (_loading)
         {
@@ -19,6 +31,10 @@
             <span>Marktdaten werden von poe.ninja geladen …</span>
         }
     </div>
+    @if (_leaguesFailed)
+    {
+        <p class="muted">Die League-Liste konnte nicht von poe.ninja geladen werden. Bitte den League-Namen eintragen.</p>
+    }
     @if (_result is not null)
     {
         <p class="@(_result.Success ? "ok" : "error")" role="status">@_result.Message</p>
@@ -80,16 +96,21 @@ else
 
 @code {
     private string _league = string.Empty;
+    private IReadOnlyList<string> _leagues = Array.Empty<string>();
+    private bool _leaguesFailed;
     private bool _loading;
     private RefreshResult? _result;
     private DateTime? _dataTime;
     private decimal _divineRate;
     private IReadOnlyList<StrategyProfit> _ranking = Array.Empty<StrategyProfit>();
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        _league = Config["DefaultLeague"] ?? "Standard";
         Reload();
+        _league = MarketData.ChooseLeague(_leagues, Config["DefaultLeague"] ?? "Standard");
+        _leagues = await MarketData.GetLeaguesAsync();
+        _leaguesFailed = _leagues.Count == 0;
+        _league = MarketData.ChooseLeague(_leagues, Config["DefaultLeague"] ?? "Standard");
     }
 
     private async Task RefreshAsync()

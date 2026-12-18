@@ -79,6 +79,17 @@ public class PoeNinjaParserTests
     }
 
     [Fact]
+    [Trait("TC", "TC-39")]
+    public void ParseLeagues_LiestNamen_EntferntDuplikate()
+    {
+        var leagues = PoeNinjaParser.ParseLeagues(
+            """[ { "id": "Covens", "name": "Covens" }, { "id": "Standard" }, { "name": "covens" }, { "x": 1 } ]""");
+
+        Assert.Equal(new[] { "Covens", "Standard" }, leagues);
+        Assert.Throws<System.Text.Json.JsonException>(() => PoeNinjaParser.ParseLeagues("""{ "leagues": [] }"""));
+    }
+
+    [Fact]
     [Trait("TC", "TC-15")]
     public void ExtractDivineRate_FindetDivineOrb()
     {

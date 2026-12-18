@@ -99,6 +99,18 @@ public sealed class StubMarketDataSource : IMarketDataSource
 
         return Task.FromResult(Snapshot ?? new MarketSnapshot());
     }
+
+    public IReadOnlyList<string> Leagues { get; set; } = new[] { "Covens", "Hardcore Covens", "Standard" };
+
+    public Task<IReadOnlyList<string>> GetLeaguesAsync(CancellationToken cancellationToken)
+    {
+        if (Error is not null)
+        {
+            throw Error;
+        }
+
+        return Task.FromResult(Leagues);
+    }
 }
 
 /// <summary>Feste Zeitquelle für reproduzierbare Zeitstempel.</summary>
