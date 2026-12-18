@@ -87,6 +87,44 @@ public sealed class RepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
+    [Trait("TC", "TC-37")]
+    public void ItemGruppe_UpdateErsetztGewichte_GetByIdLiefertGruppe()
+    {
+        int id;
+        using (var db = _fixture.CreateContext())
+        {
+            var g = new ItemGroup { Name = "Oils", Category = "Oil", Weights = { new GroupWeight { ItemName = "Golden Oil", Weight = 2 } } };
+            new EfItemGroupRepository(db).Add(g);
+            id = g.Id;
+        }
+
+        using (var db = _fixture.CreateContext())
+        {
+            var repo = new EfItemGroupRepository(db);
+            var changed = repo.GetById(id)!;
+            changed.Name = "Blight Oils";
+            changed.Rule = AggregationRule.WeightedMean;
+            changed.Weights = new List<GroupWeight>
+            {
+                new() { ItemName = "Clear Oil", Weight = 4096 },
+                new() { ItemName = "Golden Oil", Weight = 1 },
+            };
+            repo.Update(changed);
+        }
+
+        using (var db = _fixture.CreateContext())
+        {
+            var repo = new EfItemGroupRepository(db);
+            var loaded = repo.GetById(id)!;
+            Assert.Equal("Blight Oils", loaded.Name);
+            Assert.Equal(AggregationRule.WeightedMean, loaded.Rule);
+            Assert.Equal(2, loaded.Weights.Count);
+            Assert.Equal(2, db.Set<GroupWeight>().Count());
+            Assert.Null(repo.GetById(999));
+        }
+    }
+
+    [Fact]
     [Trait("TC", "TC-25")]
     public void Snapshot_MitHistorie_GetLatestLiefertNeuesten()
     {

@@ -40,6 +40,14 @@ public sealed class InMemoryItemGroupRepository : IItemGroupRepository
         Items.Add(group);
     }
 
+    public ItemGroup? GetById(int id) => Items.FirstOrDefault(g => g.Id == id);
+
+    public void Update(ItemGroup group)
+    {
+        Items.RemoveAll(g => g.Id == group.Id);
+        Items.Add(group);
+    }
+
     public void Delete(int id) => Items.RemoveAll(g => g.Id == id);
 }
 

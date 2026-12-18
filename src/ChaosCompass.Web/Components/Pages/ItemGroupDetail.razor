@@ -1,0 +1,172 @@
+@page "/groups/{Id:int}"
+@using ChaosCompass.Domain.Aggregation
+@inject ItemGroupService GroupService
+@inject HistoryService History
+
+<PageTitle>@(_detail?.Group.Name ?? "Item-Gruppe")</PageTitle>
+
+@if (_detail is null)
+{
+    <p class="error">Diese Item-Gruppe existiert nicht.</p>
+    <p><a href="groups">Zurück zu den Item-Gruppen</a></p>
+}
+else
+{
+    <h1>@_detail.Group.Name</h1>
+    <p class="muted">
+        Kategorie: @_detail.Group.Category
+        @if (!string.IsNullOrWhiteSpace(_detail.Group.NamePattern))
+        {
+            <text> · Muster: <code>@_detail.Group.NamePattern</code></text>
+        }
+        · Regel: @RuleLabel(_detail.Group.Rule)
+        · <a href="groups">Alle Gruppen</a>
+    </p>
+
+    @* REQ-03/REQ-04: Erwartungswert je Drop und Aufschlüsselung nach Items *@
+    <section class="panel">
+        <table>
+            <tr><th>Erwartungswert je Drop</th><td class="num"><strong>@(_detail.CurrentValueChaos is null ? "–" : CurrencyFormat.Format(_detail.CurrentValueChaos.Value) + " c")</strong></td></tr>
+            <tr><th>Items mit aktuellem Preis</th><td class="num">@_detail.Members.Count</td></tr>
+        </table>
+        @if (_detail.Members.Count == 0)
+        {
+            <p class="muted">Keine Preise für diese Gruppe vorhanden. Bitte auf der Startseite die Marktdaten aktualisieren.</p>
+        }
+        else
+        {
+            @if (_detail.Group.Rule == AggregationRule.WeightedMean && _detail.Members.All(m => m.Weight is null))
+            {
+                <p class="error">Kein Item dieser Gruppe hat ein Gewicht. Es wird ersatzweise gleich verteilt gerechnet.</p>
+            }
+            <table>
+                <thead>
+                    <tr><th>Item</th><th class="num">Preis (c)</th><th class="num">Gewicht</th><th class="num">Drop-Chance</th><th class="num">Beitrag (c)</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in _detail.Members)
+                    {
+                        <tr>
+                            <td>@m.ItemName</td>
+                            <td class="num">@CurrencyFormat.Format(m.ChaosValue)</td>
+                            <td class="num">@(m.Weight?.ToString("0.##", Culture) ?? "–")</td>
+                            <td class="num">@m.DropChancePercent.ToString("0.00", Culture) %</td>
+                            <td class="num">@m.ContributionChaos.ToString("0.00", Culture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="muted">
+                Drop-Chance = Gewicht des Items / Summe der Gewichte aller Items mit Preis (beim Mittelwert für alle Items gleich).
+                Beitrag = Drop-Chance × Preis. Die Summe der Beiträge ist der Erwartungswert je Drop.
+            </p>
+        }
+    </section>
+
+    <section class="panel">
+        <h2 style="font-size:1.1rem;margin-top:0">Verlauf</h2>
+        <LineChart Points="@_history" YLabel="Chaos/Stück" />
+    </section>
+
+    @* REQ-03: Item-Gruppe bearbeiten *@
+    <section class="panel">
+        <h2 style="font-size:1.1rem;margin-top:0">Gruppe bearbeiten</h2>
+        <div class="row">
+            <input id="group-name" placeholder="Name" @bind="_edit.Name" />
+            <input id="group-category" placeholder="API-Kategorie" @bind="_edit.Category" />
+            <input id="group-pattern" placeholder="Namensmuster (Regex, optional)" @bind="_edit.NamePattern" />
+            <select id="group-rule" @bind="_edit.Rule">
+                <option value="@AggregationRule.Mean">Arithmetisches Mittel</option>
+                <option value="@AggregationRule.WeightedMean">Gewichteter Durchschnitt</option>
+            </select>
+        </div>
+        @if (_edit.Rule == AggregationRule.WeightedMean)
+        {
+            <div class="row">
+                <label for="group-weights">Gewichte (je Zeile „Item-Name=Gewicht“, Items ohne Gewicht zählen nicht):</label>
+            </div>
+            <textarea id="group-weights" rows="10" style="width:100%" @bind="_weightsText"></textarea>
+            <div class="row">
+                <button class="secondary" @onclick="AddMissingItems">Fehlende Items mit Gewicht 1 einfügen</button>
+            </div>
+        }
+        <div class="row">
+            <button id="group-save" @onclick="Save">Speichern</button>
+            @if (_saved)
+            {
+                <span class="muted">Gespeichert.</span>
+            }
+        </div>
+        @if (_errors.Count > 0)
+        {
+            <ul class="errors">@foreach (var e in _errors) { <li>@e</li> }</ul>
+        }
+    </section>
+}
+
+@code {
+    private static readonly System.Globalization.CultureInfo Culture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private GroupDetailView? _detail;
+    private ItemGroup _edit = new();
+    private string _weightsText = string.Empty;
+    private List<string> _errors = new();
+    private List<(DateTime, decimal)> _history = new();
+    private bool _saved;
+
+    protected override void OnParametersSet()
+    {
+        Load();
+        if (_detail is not null)
+        {
+            var g = _detail.Group;
+            _edit = new ItemGroup { Id = g.Id, Name = g.Name, Category = g.Category, NamePattern = g.NamePattern, Rule = g.Rule };
+            _weightsText = GroupWeightText.Format(g.Weights);
+        }
+    }
+
+    private void Load()
+    {
+        _detail = GroupService.GetDetail(Id);
+        _history = History.GetGroupHistory(Id).Select(h => (h.TimestampUtc, h.ValueChaos)).ToList();
+    }
+
+    private static string RuleLabel(AggregationRule rule) => rule switch
+    {
+        AggregationRule.Mean => "Arithmetisches Mittel",
+        AggregationRule.WeightedMean => "Gewichteter Durchschnitt",
+        _ => rule.ToString(),
+    };
+
+    private void AddMissingItems()
+    {
+        var known = GroupWeightText.Parse(_weightsText, new List<string>()).Select(w => w.ItemName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var missing = _detail!.Members.Where(m => !known.Contains(m.ItemName)).Select(m => $"{m.ItemName}=1");
+        _weightsText = string.Join('\n', new[] { _weightsText.Trim() }.Where(t => t.Length > 0).Concat(missing));
+    }
+
+    private void Save()
+    {
+        _errors.Clear();
+        _saved = false;
+        _edit.Weights = _edit.Rule == AggregationRule.WeightedMean ? GroupWeightText.Parse(_weightsText, _errors) : new List<GroupWeight>();
+        if (_errors.Count > 0)
+        {
+            return;
+        }
+
+        try
+        {
+            GroupService.Update(_edit);
+            _saved = true;
+            Load();
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors = ex.Errors.ToList();
+        }
+    }
+}

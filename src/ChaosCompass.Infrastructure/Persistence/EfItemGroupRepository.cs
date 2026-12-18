@@ -23,6 +23,30 @@ public class EfItemGroupRepository : IItemGroupRepository
         _db.ItemGroups.AsNoTracking().Include(g => g.Weights).OrderBy(g => g.Name).ToList();
 
     /// <inheritdoc />
+    public ItemGroup? GetById(int id) =>
+        _db.ItemGroups.AsNoTracking().Include(g => g.Weights).FirstOrDefault(g => g.Id == id);
+
+    /// <inheritdoc />
+    public void Update(ItemGroup group)
+    {
+        var existing = _db.ItemGroups.Include(g => g.Weights).First(g => g.Id == group.Id);
+        existing.Name = group.Name;
+        existing.Category = group.Category;
+        existing.NamePattern = group.NamePattern;
+        existing.Rule = group.Rule;
+
+        // Gewichte vollständig ersetzen (wie bei den Strategie-Positionen, vgl. BUG-01).
+        existing.Weights.Clear();
+        foreach (var w in group.Weights)
+        {
+            existing.Weights.Add(new GroupWeight { ItemName = w.ItemName, Weight = w.Weight });
+        }
+
+        _db.SaveChanges();
+        _db.ChangeTracker.Clear();
+    }
+
+    /// <inheritdoc />
     public void Add(ItemGroup group)
     {
         _db.ItemGroups.Add(group);

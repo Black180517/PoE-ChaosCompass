@@ -13,6 +13,14 @@ namespace ChaosCompass.Application.Services;
 public sealed record GroupValueView(ItemGroup Group, decimal? CurrentValueChaos, int MatchingItemCount);
 
 /// <summary>
+/// Detailansicht einer Gruppe: aktueller Wert (= Erwartungswert je Drop) und Aufschlüsselung je Item.
+/// </summary>
+/// <param name="Group">Die Gruppe.</param>
+/// <param name="CurrentValueChaos">Aktueller Gruppenwert oder <c>null</c>, wenn keine Preise vorliegen.</param>
+/// <param name="Members">Items der Gruppe mit Drop-Chance und Beitrag.</param>
+public sealed record GroupDetailView(ItemGroup Group, decimal? CurrentValueChaos, IReadOnlyList<GroupMemberShare> Members);
+
+/// <summary>
 /// Anwendungsfälle zur Verwaltung von Item-Gruppen (US-02, REQ-03, REQ-04).
 /// </summary>
 public class ItemGroupService
@@ -35,8 +43,51 @@ public class ItemGroupService
     /// <exception cref="ValidationFailedException">Bei ungültigen Eingaben oder doppeltem Namen.</exception>
     public int Create(ItemGroup group)
     {
+        EnsureValid(group);
+        _groups.Add(group);
+        return group.Id;
+    }
+
+    /// <summary>Eine Gruppe nach Id.</summary>
+    /// <param name="id">Id.</param>
+    /// <returns>Gruppe oder <c>null</c>.</returns>
+    public ItemGroup? Get(int id) => _groups.GetById(id);
+
+    /// <summary>Validiert und speichert Änderungen an einer Gruppe (Name, Filter, Regel, Gewichte).</summary>
+    /// <param name="group">Geänderte Gruppe.</param>
+    /// <exception cref="ValidationFailedException">Bei ungültigen Eingaben, doppeltem Namen oder unbekannter Id.</exception>
+    public void Update(ItemGroup group)
+    {
+        if (_groups.GetById(group.Id) is null)
+        {
+            throw new ValidationFailedException($"Gruppe {group.Id} existiert nicht.");
+        }
+
+        EnsureValid(group);
+        _groups.Update(group);
+    }
+
+    /// <summary>
+    /// Detailansicht einer Gruppe auf Basis des letzten Snapshots.
+    /// </summary>
+    /// <param name="id">Id der Gruppe.</param>
+    /// <returns>Detailansicht oder <c>null</c>, wenn die Gruppe nicht existiert.</returns>
+    public GroupDetailView? GetDetail(int id)
+    {
+        var group = _groups.GetById(id);
+        if (group is null)
+        {
+            return null;
+        }
+
+        var prices = _snapshots.GetLatest()?.Prices ?? new List<MarketPrice>();
+        return new GroupDetailView(group, GroupValueAggregator.Calculate(group, prices), GroupBreakdown.Calculate(group, prices));
+    }
+
+    private void EnsureValid(ItemGroup group)
+    {
         var errors = group.Validate().ToList();
-        if (_groups.GetAll().Any(g => string.Equals(g.Name, group.Name, StringComparison.OrdinalIgnoreCase)))
+        if (_groups.GetAll().Any(g => g.Id != group.Id && string.Equals(g.Name, group.Name, StringComparison.OrdinalIgnoreCase)))
         {
             errors.Add($"Eine Gruppe mit dem Namen \"{group.Name}\" existiert bereits.");
         }
@@ -45,9 +96,6 @@ public class ItemGroupService
         {
             throw new ValidationFailedException(errors);
         }
-
-        _groups.Add(group);
-        return group.Id;
     }
 
     /// <summary>Löscht eine Gruppe.</summary>
