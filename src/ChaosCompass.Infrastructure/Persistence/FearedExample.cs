@@ -4,7 +4,8 @@ namespace ChaosCompass.Infrastructure.Persistence;
 
 /// <summary>
 /// Beispielstrategie "The Feared" aus den Daten eines Spielers (Reddit): 100 Runs in 22 Stunden.
-/// Kosten: je Run ein Satz aus 10 Fragmenten bzw. Maps (Preise von poe.ninja).
+/// Kosten: je Run ein Satz Fragmente bzw. Maps (Preise von poe.ninja). Der Spieler nutzt die normalen Versionen,
+/// nur für Sirus die Uber-Version (4 × Awakening Fragment statt der vier Crests).
 /// Erträge: gezählte Drops aus 100 Runs, umgerechnet auf eine Stunde.
 /// Für Drops ohne poe.ninja-Preis (v. a. Uniques) werden eigene Preise als Startwerte angelegt
 /// (Wert aus der Tabelle des Spielers in Divine × 250, Kurs laut Tabelle). Sie sollten selbst geprüft werden.
@@ -19,11 +20,11 @@ public static class FearedExample
     private const decimal ChaosPerDivine = 250m;
     private const string PriceNote = "Startwert aus der Reddit-Tabelle (The Feared, 100 Runs), bitte selbst prüfen";
 
-    /// <summary>Fragmente und Maps, die je Run einmal verbraucht werden.</summary>
-    public static readonly IReadOnlyList<string> CostPerRun = new[]
+    /// <summary>Fragmente und Maps, die je Run verbraucht werden: Name und Anzahl je Run.</summary>
+    public static readonly IReadOnlyList<(string Name, decimal PerRun)> CostPerRun = new[]
     {
-        "Fragment of Shape", "Fragment of Knowledge", "Fragment of Terror", "Fragment of Emptiness", "Cortex",
-        "Echo of Reverence", "Baran's Crest", "Drox's Crest", "Veritania's Crest", "Al-Hezmin's Crest",
+        ("Fragment of Shape", 1m), ("Fragment of Knowledge", 1m), ("Fragment of Terror", 1m), ("Fragment of Emptiness", 1m),
+        ("Cortex", 1m), ("Echo of Reverence", 1m), ("Awakening Fragment", 4m),
     };
 
     /// <summary>Drops mit poe.ninja-Preis: Name und Anzahl in 100 Runs.</summary>
@@ -65,9 +66,9 @@ public static class FearedExample
             Source = "Reddit: Spielerauswertung von 100 Runs The Feared in 22 Std.",
         };
 
-        foreach (var name in CostPerRun)
+        foreach (var (name, perRun) in CostPerRun)
         {
-            strategy.Positions.Add(Position(PositionKind.Cost, name, Runs));
+            strategy.Positions.Add(Position(PositionKind.Cost, name, perRun * Runs));
         }
 
         foreach (var (name, count) in PricedDrops)

@@ -215,8 +215,10 @@ public sealed class RepositoryIntegrationTests : IDisposable
         using (var db = _fixture.CreateContext())
         {
             var feared = db.Strategies.Include(s => s.Positions).Single(s => s.Title == FearedExample.Title);
-            Assert.Equal(10, feared.Positions.Count(p => p.Kind == PositionKind.Cost));
-            Assert.All(feared.Positions.Where(p => p.Kind == PositionKind.Cost), p => Assert.Equal(4.5455m, p.QuantityPerHour));
+            var costs = feared.Positions.Where(p => p.Kind == PositionKind.Cost).ToList();
+            Assert.Equal(7, costs.Count);
+            Assert.Equal(4.5455m, costs.Single(p => p.ReferenceName == "Cortex").QuantityPerHour);
+            Assert.Equal(18.1818m, costs.Single(p => p.ReferenceName == "Awakening Fragment").QuantityPerHour);
             Assert.Equal(5.3636m, feared.Positions.Single(p => p.ReferenceName == "The Maven's Writ").QuantityPerHour);
             Assert.Equal(12345m, db.ManualPrices.Single(p => p.ItemName == "Sublime Vision").ChaosValue);
             Assert.Equal(1500m, db.ManualPrices.Single(p => p.ItemName == "Watcher's Eye (ilvl 87)").ChaosValue);
