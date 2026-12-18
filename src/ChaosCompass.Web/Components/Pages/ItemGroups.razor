@@ -14,13 +14,14 @@
         @foreach (var g in _groups)
         {
             <tr>
-                <td>@g.Group.Name</td>
+                <td><a href="groups/@g.Group.Id">@g.Group.Name</a></td>
                 <td>@g.Group.Category</td>
                 <td><code>@g.Group.NamePattern</code></td>
                 <td>@RuleLabel(g.Group.Rule)</td>
                 <td class="num">@g.MatchingItemCount</td>
                 <td class="num">@(g.CurrentValueChaos is null ? "–" : CurrencyFormat.Format(g.CurrentValueChaos.Value))</td>
                 <td>
+                    <a class="button secondary" href="groups/@g.Group.Id">Details</a>
                     <button class="secondary" @onclick="() => ShowHistory(g.Group)">Verlauf</button>
                     <button class="danger" @onclick="() => GroupService.Delete(g.Group.Id)" @onclick:after="Reload">Löschen</button>
                 </td>
@@ -91,7 +92,7 @@
     private void Create()
     {
         _errors.Clear();
-        _new.Weights = ParseWeights(_weightsText, _errors);
+        _new.Weights = GroupWeightText.Parse(_weightsText, _errors);
         if (_errors.Count > 0)
         {
             return;
@@ -108,24 +109,5 @@
         {
             _errors = ex.Errors.ToList();
         }
-    }
-
-    private static List<GroupWeight> ParseWeights(string text, List<string> errors)
-    {
-        var result = new List<GroupWeight>();
-        foreach (var line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            var parts = line.Split('=', 2, StringSplitOptions.TrimEntries);
-            if (parts.Length == 2 && decimal.TryParse(parts[1].Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var w))
-            {
-                result.Add(new GroupWeight { ItemName = parts[0], Weight = w });
-            }
-            else
-            {
-                errors.Add($"Ungültige Gewichtszeile: \"{line}\"");
-            }
-        }
-
-        return result;
     }
 }

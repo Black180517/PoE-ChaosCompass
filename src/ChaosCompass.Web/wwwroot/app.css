@@ -9,6 +9,8 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 input, select { padding: .35rem .5rem; border: 1px solid #bbb; border-radius: 4px; font: inherit; }
 button { padding: .4rem .9rem; border: 0; border-radius: 4px; background: #6b4f1d; color: #fff; cursor: pointer; font: inherit; }
 button.secondary { background: #888; }
+a.button { display: inline-block; padding: .4rem .9rem; border-radius: 4px; background: #6b4f1d; color: #fff; text-decoration: none; }
+a.button.secondary { background: #888; }
 button.danger { background: #a83232; }
 button:disabled { opacity: .6; cursor: default; }
 .ok { color: #1d6b2a; }

@@ -81,6 +81,47 @@ public class ServiceTests
     }
 
     [Fact]
+    [Trait("TC", "TC-35")]
+    public void ItemGroupService_Update_AendertGruppe_UndPrueftNamen()
+    {
+        var service = new ItemGroupService(_groups, _snapshots);
+        service.Create(TestData.RegularEssences());
+        var id = service.Create(TestData.CorruptedEssences());
+
+        var changed = TestData.CorruptedEssences();
+        changed.Id = id;
+        changed.Rule = AggregationRule.WeightedMean;
+        changed.Weights.Add(new GroupWeight { ItemName = "Essence of Horror", Weight = 3 });
+        service.Update(changed);
+
+        var loaded = service.Get(id)!;
+        Assert.Equal(AggregationRule.WeightedMean, loaded.Rule);
+        Assert.Single(loaded.Weights);
+
+        changed.Name = "reguläre essenzen";
+        var duplicate = Assert.Throws<ValidationFailedException>(() => service.Update(changed));
+        Assert.Contains("existiert bereits", duplicate.Message, StringComparison.Ordinal);
+
+        changed.Id = 99;
+        Assert.Throws<ValidationFailedException>(() => service.Update(changed));
+    }
+
+    [Fact]
+    [Trait("TC", "TC-36")]
+    public void ItemGroupService_GetDetail_ErwartungswertUndAufschluesselung()
+    {
+        var service = new ItemGroupService(_groups, _snapshots);
+        var id = service.Create(TestData.CorruptedEssences());
+        _snapshots.AddWithHistory(TestData.Snapshot(), Array.Empty<ProfitHistoryEntry>(), Array.Empty<GroupValueHistoryEntry>());
+
+        var detail = service.GetDetail(id)!;
+
+        Assert.Equal(40m, detail.CurrentValueChaos);
+        Assert.Equal(2, detail.Members.Count);
+        Assert.Null(service.GetDetail(99));
+    }
+
+    [Fact]
     public void ItemGroupService_OhneSnapshot_KeinWert()
     {
         var service = new ItemGroupService(_groups, _snapshots);
