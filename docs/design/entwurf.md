@@ -91,6 +91,9 @@ classDiagram
         +Create(AggregationRule rule)$ IAggregationStrategy
     }
 
+    class GroupBreakdown {
+        +Calculate(ItemGroup g, IEnumerable~MarketPrice~ prices)$ IReadOnlyList~GroupMemberShare~
+    }
     class GroupValueAggregator {
         +Calculate(ItemGroup group, IEnumerable~MarketPrice~ prices)$ decimal?
     }
@@ -129,6 +132,7 @@ classDiagram
     AggregationStrategyFactory ..> IAggregationStrategy : erzeugt
     GroupValueAggregator ..> AggregationStrategyFactory
     GroupValueAggregator ..> ItemGroup
+    GroupBreakdown ..> ItemGroup
     PriceTable ..> GroupValueAggregator
     PriceTable ..> MarketSnapshot
     ProfitCalculator ..> PriceTable
@@ -145,6 +149,7 @@ classDiagram
     class IMarketDataSource {
         <<interface>>
         +FetchAsync(string league, CancellationToken ct) Task~MarketSnapshot~
+        +GetLeaguesAsync(CancellationToken ct) Task~IReadOnlyList~string~~
     }
     class IStrategyRepository {
         <<interface>>
@@ -157,6 +162,8 @@ classDiagram
     class IItemGroupRepository {
         <<interface>>
         +GetAll() IReadOnlyList~ItemGroup~
+        +GetById(int id) ItemGroup?
+        +Update(ItemGroup g)
         +Add(ItemGroup g)
         +Delete(int id)
     }
@@ -170,6 +177,8 @@ classDiagram
 
     class MarketDataService {
         +RefreshAsync(string league) Task~RefreshResult~
+        +GetLeaguesAsync() Task~IReadOnlyList~string~~
+        +ChooseLeague(IReadOnlyList~string~ leagues, string defaultLeague) string
     }
     class RefreshResult {
         +bool Success
@@ -192,6 +201,8 @@ classDiagram
     }
     class ItemGroupService {
         +Create(ItemGroup g) int
+        +Update(ItemGroup g)
+        +GetDetail(int id) GroupDetailView?
         +GetAllWithCurrentValue() IReadOnlyList~GroupValueView~
     }
 
@@ -203,6 +214,7 @@ classDiagram
     class PoeNinjaParser {
         +ParseCurrency(string json, string category)$ List~MarketPrice~
         +ParseExchange(string json, string category)$ List~MarketPrice~
+        +ParseLeagues(string json)$ List~string~
         +ExtractDivineRate(IEnumerable~MarketPrice~ prices)$ decimal
     }
     class AppDbContext
@@ -239,6 +251,7 @@ classDiagram
 |---|---|---|
 | `PoeNinjaClient` / `PoeNinjaParser` | Ruft die konfigurierten poe.ninja-Endpunkte ab und übersetzt JSON in `MarketPrice` und Divine-Kurs (Adapter) | REQ-01, REQ-02 |
 | `GroupValueAggregator` + `IAggregationStrategy` | Ermittelt die Items einer Gruppe (`ItemGroup.Matches`) und berechnet den Gruppenwert per Mittelwert oder gewichtetem Mittel | REQ-03, REQ-04 |
+| `GroupBreakdown` | Schlüsselt eine Gruppe in ihre Items auf: Drop-Chance (Gewicht / Summe der Gewichte bzw. gleich verteilt) und Beitrag zum Erwartungswert (Drop-Chance × Preis). Die Summe der Beiträge ist genau der Gruppenwert. | REQ-03, REQ-04 |
 | `Strategy.Validate` | Pflichtfeld Titel und League, keine negativen Mengen | REQ-05, AC-03.2 |
 | `PriceTable` | Liefert den Chaos-Wert einer Position, egal ob Einzel-Item oder Gruppe | REQ-06 |
 | `ProfitCalculator` | Profit/h = Σ Ertrag × Wert − Σ Kosten × Wert, Umrechnung in Divine, Anteil je Ertragsposition | REQ-06, AC-05.1, AC-05.2 |
