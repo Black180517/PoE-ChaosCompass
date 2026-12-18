@@ -67,6 +67,12 @@ public sealed class SystemFixture : IDisposable
             return Task.FromResult(FakeHttpHandler.Json("{}", Status));
         }
 
+        if (request.RequestUri!.AbsolutePath.EndsWith("/leagues", StringComparison.Ordinal))
+        {
+            return Task.FromResult(FakeHttpHandler.Json(
+                """[ { "id": "Covens", "name": "Covens" }, { "id": "Hardcore Covens", "name": "Hardcore Covens" }, { "id": "Standard", "name": "Standard" } ]"""));
+        }
+
         var q = request.RequestUri!.Query;
         var p = EssencePrice.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var d = DivineRate.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -74,7 +80,9 @@ public sealed class SystemFixture : IDisposable
             ? $$"""{ "lines": [ { "currencyTypeName": "Divine Orb", "chaosEquivalent": {{d}} }, { "currencyTypeName": "Vivid Crystallised Lifeforce", "chaosEquivalent": 0.1 } ] }"""
             : q.Contains("type=Essence", StringComparison.Ordinal)
                 ? $$"""{ "core": { "primary": "chaos" }, "items": [ { "id": "g", "name": "Deafening Essence of Greed" }, { "id": "z", "name": "Deafening Essence of Zeal" }, { "id": "h", "name": "Essence of Horror" } ], "lines": [ { "id": "g", "primaryValue": {{p}} }, { "id": "z", "primaryValue": {{p}} }, { "id": "h", "primaryValue": 40 } ] }"""
-                : """{ "items": [], "lines": [] }""";
+                : q.Contains("type=Oil", StringComparison.Ordinal)
+                    ? """{ "core": { "primary": "chaos" }, "items": [ { "id": "go", "name": "Golden Oil" }, { "id": "so", "name": "Silver Oil" }, { "id": "co", "name": "Clear Oil" } ], "lines": [ { "id": "go", "primaryValue": 10 }, { "id": "so", "primaryValue": 2 }, { "id": "co", "primaryValue": 0.1 } ] }"""
+                    : """{ "items": [], "lines": [] }""";
         return Task.FromResult(FakeHttpHandler.Json(json));
     }
 }

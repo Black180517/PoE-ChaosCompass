@@ -145,6 +145,54 @@ public sealed class AcceptanceTests : IDisposable
     }
 
     [Fact]
+    [Trait("AT", "AT-09")]
+    public async Task AT09_LeagueAuswahl_AktiveLeaguesUndVorauswahl()
+    {
+        var leagues = await _sys.MarketData.GetLeaguesAsync();
+
+        Assert.Equal(new[] { "Covens", "Hardcore Covens", "Standard" }, leagues);
+        Assert.Equal("Standard", _sys.MarketData.ChooseLeague(leagues, "Standard"));
+
+        // Nach einem Abruf ist die zuletzt genutzte League vorausgewählt
+        await _sys.MarketData.RefreshAsync("Covens");
+        Assert.Equal("Covens", _sys.MarketData.ChooseLeague(leagues, "Standard"));
+
+        // poe.ninja nicht erreichbar: leere Liste, freie Eingabe mit letzter League (NFR-03)
+        _sys.Status = HttpStatusCode.ServiceUnavailable;
+        var offline = await _sys.MarketData.GetLeaguesAsync();
+        Assert.Empty(offline);
+        Assert.Equal("Covens", _sys.MarketData.ChooseLeague(offline, "Standard"));
+    }
+
+    [Fact]
+    [Trait("AT", "AT-10")]
+    public async Task AT10_GruppeBearbeiten_DetailZeigtDropChanceUndErwartungswert()
+    {
+        var id = _sys.Groups.Create(new ItemGroup { Name = "Blight Oils", Category = "Oil", Rule = AggregationRule.Mean });
+        await _sys.MarketData.RefreshAsync("Covens");
+
+        var before = _sys.Groups.GetDetail(id)!;
+        Assert.Equal(3, before.Members.Count);
+        Assert.Equal(4.03m, Math.Round(before.CurrentValueChaos!.Value, 2));
+
+        // Nur die seltenen Öle zählen; Silver dropt doppelt so oft wie Golden: (2*2 + 1*10) / 3
+        var edit = _sys.Groups.Get(id)!;
+        edit.Rule = AggregationRule.WeightedMean;
+        edit.Weights = new List<GroupWeight>
+        {
+            new() { ItemName = "Silver Oil", Weight = 2 },
+            new() { ItemName = "Golden Oil", Weight = 1 },
+        };
+        _sys.Groups.Update(edit);
+
+        var after = _sys.Groups.GetDetail(id)!;
+        Assert.Equal(4.67m, Math.Round(after.CurrentValueChaos!.Value, 2));
+        Assert.Equal(0m, after.Members.Single(m => m.ItemName == "Clear Oil").DropChancePercent);
+        Assert.Equal(66.67m, Math.Round(after.Members.Single(m => m.ItemName == "Silver Oil").DropChancePercent, 2));
+        Assert.Equal(Math.Round(after.CurrentValueChaos.Value, 10), Math.Round(after.Members.Sum(m => m.ContributionChaos), 10));
+    }
+
+    [Fact]
     [Trait("AT", "AT-08")]
     [Trait("NFR", "NFR-01")]
     public async Task AT08_Performance_50StrategienUnter500ms()

@@ -25,6 +25,33 @@ public static class PoeNinjaParser
         ParseLines(json, category, "currencyTypeName", "chaosEquivalent");
 
     /// <summary>
+    /// Liest die League-Liste (Array aus Objekten mit <c>name</c>, ersatzweise <c>id</c>). Doppelte Namen werden entfernt.
+    /// </summary>
+    /// <param name="json">Antworttext.</param>
+    /// <returns>League-Namen.</returns>
+    /// <exception cref="JsonException">Bei ungültigem JSON oder wenn die Antwort kein Array ist.</exception>
+    public static List<string> ParseLeagues(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException("Die League-Liste ist kein Array.");
+        }
+
+        var result = new List<string>();
+        foreach (var league in doc.RootElement.EnumerateArray())
+        {
+            if ((TryGetString(league, "name", out var name) || TryGetString(league, "id", out name))
+                && !result.Contains(name, StringComparer.OrdinalIgnoreCase))
+            {
+                result.Add(name);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// Liest eine Exchange-Übersicht. Namen stehen in <c>items[]</c> (<c>id</c>, <c>name</c>),
     /// Preise in <c>lines[]</c> (<c>id</c>, <c>primaryValue</c>). Die Einheit von <c>primaryValue</c>
     /// steht in <c>core.primary</c>; ist sie nicht "chaos", wird über <c>core.rates.chaos</c> umgerechnet.

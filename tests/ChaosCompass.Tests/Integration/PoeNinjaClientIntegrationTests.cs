@@ -65,6 +65,23 @@ public class PoeNinjaClientIntegrationTests
     }
 
     [Fact]
+    [Trait("TC", "TC-41")]
+    public async Task Leagues_AbrufUndFehlerbehandlung()
+    {
+        var ok = new FakeHttpHandler(_ => Task.FromResult(FakeHttpHandler.Json("""[ { "id": "Covens", "name": "Covens" } ]""")));
+        var leagues = await CreateClient(ok).GetLeaguesAsync(CancellationToken.None);
+        Assert.Equal("Covens", Assert.Single(leagues));
+        Assert.EndsWith("/poe1/api/economy/leagues", Assert.Single(ok.Requests).AbsolutePath, StringComparison.Ordinal);
+
+        var notFound = new FakeHttpHandler(_ => Task.FromResult(FakeHttpHandler.Json("{}", System.Net.HttpStatusCode.NotFound)));
+        await Assert.ThrowsAsync<MarketDataUnavailableException>(() => CreateClient(notFound).GetLeaguesAsync(CancellationToken.None));
+
+        var broken = new FakeHttpHandler(_ => Task.FromResult(FakeHttpHandler.Json("<html/>")));
+        var ex = await Assert.ThrowsAsync<MarketDataUnavailableException>(() => CreateClient(broken).GetLeaguesAsync(CancellationToken.None));
+        Assert.Contains("League-Liste", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     [Trait("TC", "TC-28")]
     public async Task Fetch_Timeout_MeldungMitSekunden()
     {

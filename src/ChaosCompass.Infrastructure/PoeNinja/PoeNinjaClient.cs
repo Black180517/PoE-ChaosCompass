@@ -73,6 +73,28 @@ public class PoeNinjaClient : IMarketDataSource
         }
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> GetLeaguesAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var json = await GetStringAsync(_options.LeaguesPath, cancellationToken).ConfigureAwait(false);
+            return PoeNinjaParser.ParseLeagues(json);
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new MarketDataUnavailableException($"poe.ninja hat nicht innerhalb von {_options.TimeoutSeconds} Sekunden geantwortet.", ex);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new MarketDataUnavailableException(DescribeHttpError(ex), ex);
+        }
+        catch (JsonException ex)
+        {
+            throw new MarketDataUnavailableException("Die League-Liste von poe.ninja hat ein unerwartetes Format.", ex);
+        }
+    }
+
     private static string BuildPath(string template, string league, string type) =>
         template.Replace("{league}", Uri.EscapeDataString(league), StringComparison.Ordinal)
                 .Replace("{type}", Uri.EscapeDataString(type), StringComparison.Ordinal);

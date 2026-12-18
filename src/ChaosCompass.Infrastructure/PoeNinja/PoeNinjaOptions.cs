@@ -18,6 +18,9 @@ public class PoeNinjaOptions
     /// </summary>
     public string ItemPath { get; set; } = "poe1/api/economy/exchange/current/overview?league={league}&type={type}";
 
+    /// <summary>Pfad der Liste aktiver Leagues (AC-01.1).</summary>
+    public string LeaguesPath { get; set; } = "poe1/api/economy/leagues";
+
     /// <summary>Abzurufende Währungs-Kategorien.</summary>
     public IList<string> CurrencyTypes { get; } = new List<string> { "Currency", "Fragment" };
 
