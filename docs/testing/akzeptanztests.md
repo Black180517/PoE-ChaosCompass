@@ -26,18 +26,18 @@ Abgeleitet aus den Akzeptanzkriterien AC-01 bis AC-06.
 
 | ID | Kriterium | Schritte / Eingabe | Erwartetes Ergebnis | Ergebnis |
 |---|---|---|---|---|
-| MT-01 | AC-01.1, NFR-02 | Startseite → League „Covens" (aktuelle League) oder „Standard" → „Marktdaten aktualisieren" | Ladeindikator sichtbar; nach ≤ 10 s grüne Meldung „… Preise für "Standard" geladen"; Datenstand aktualisiert | |
-| MT-02 | AC-01.3, NFR-03 | WLAN ausschalten → „Marktdaten aktualisieren" | Rote verständliche Meldung („nicht erreichbar … Internetverbindung"), Ranking weiter sichtbar, kein Absturz | |
-| MT-03 | AC-02.1, AC-02.2 | Item-Gruppen → Name „Alle Fossilien", Kategorie „Fossil", Muster leer, Regel Mittelwert → „Gruppe anlegen" | Gruppe erscheint in Tabelle mit Itemanzahl > 0 und Wert in Chaos (nach Marktdaten-Abruf) | |
-| MT-04 | AC-03.2 | Neue Strategie → Titel leer lassen, Menge −1 → Speichern | Fehlermeldungen „Titel ist ein Pflichtfeld" und „darf nicht negativ sein"; keine Speicherung | |
-| MT-05 | AC-03.1, AC-03.3, NFR-04 | Neue Strategie mit 2 Kosten- und 2 Ertragspositionen anlegen (Zeit stoppen) → Anwendung beenden und neu starten | Anlegen < 3 Minuten; Autovervollständigung schlägt Item-Namen vor (REQ-10); Strategie nach Neustart vorhanden | |
-| MT-06 | AC-04.1 | Strategie bearbeiten, Ertragsmenge ändern → Speichern | Detailseite zeigt sofort neuen Netto-Profit | |
-| MT-07 | AC-04.2 | Strategie bearbeiten → „Löschen" | Sicherheitsabfrage erscheint; „Abbrechen" behält Strategie; „Ja, endgültig löschen" entfernt sie | |
-| MT-08 | AC-05.1, NFR-04 | Startseite mit ≥ 2 Strategien | Tabelle absteigend nach Netto-Profit; Spalten Brutto, Kosten, Netto c, Netto div; alle Werte mit genau 1 Nachkommastelle | |
-| MT-09 | AC-05.2 | Klick auf Strategienamen | Detailseite mit prozentualer Zusammensetzung des Ertrags je Item/Gruppe | |
-| MT-10 | AC-06.2 | Nach ≥ 2 Abrufen Detailseite einer Strategie öffnen, zwischen Chaos/Divine umschalten | Liniendiagramm, X-Achse Datum/Uhrzeit, Y-Achse Profit/Std. | |
-| MT-12 | AC-01.1 | Startseite öffnen (mit Internet); danach ohne Internet neu laden | Mit Internet: Auswahlliste mit den aktiven Leagues, zuletzt genutzte League vorausgewählt. Ohne Internet: Textfeld mit Hinweis „League-Liste konnte nicht geladen werden" | |
-| MT-13 | AC-02.1, AC-02.2 | Item-Gruppen → „Details" bei „Blight Oils" nach einem Abruf; Gewicht von Golden Oil auf 2 ändern, speichern | Tabelle mit Preis, Gewicht, Drop-Chance und Beitrag je Öl; Erwartungswert = Summe der Beiträge; nach dem Speichern neue Drop-Chancen und neuer Wert | |
-| MT-14 | REQ-06 (Ergänzung #17) | Menü „Eigene Preise" → Item „Watcher's Eye (ilvl 87)" auf 2000 c ändern → Ranking öffnen | Preis gespeichert mit Datum; Netto-Profit von „The Feared" steigt um (37 / 22) × 500 c ≈ 840,9 c | |
-| MT-15 | REQ-01 (#18, #19) | Startseite → „Covens" → „Marktdaten aktualisieren" → Strategie „The Feared" öffnen | Fragmente, Cortex, Gems, Maven's Chisels und Einfluss-Exalts haben Preise; „ohne Preis" erscheint nicht | |
-| MT-11 | NFR-07 | Frischer Klon des Repos → Schritte aus README | Anwendung startet in < 5 Minuten | |
+| MT-01 | AC-01.1, NFR-02 | Startseite → League „Covens" (aktuelle League) oder „Standard" → „Marktdaten aktualisieren" | Ladeindikator sichtbar; nach ≤ 10 s grüne Meldung „… Preise für "Standard" geladen"; Datenstand aktualisiert | ✅ bestanden |
+| MT-02 | AC-01.3, NFR-03 | WLAN ausschalten → „Marktdaten aktualisieren" | Rote verständliche Meldung („nicht erreichbar … Internetverbindung"), Ranking weiter sichtbar, kein Absturz | ✅ bestanden |
+| MT-03 | AC-02.1, AC-02.2 | Item-Gruppen → Name „Alle Fossilien", Kategorie „Fossil", Muster leer, Regel Mittelwert → „Gruppe anlegen" | Gruppe erscheint in Tabelle mit Itemanzahl > 0 und Wert in Chaos (nach Marktdaten-Abruf) | ✅ bestanden |
+| MT-04 | AC-03.2 | Neue Strategie → Titel leer lassen, Menge −1 → Speichern | Fehlermeldungen „Titel ist ein Pflichtfeld" und „darf nicht negativ sein"; keine Speicherung | ✅ bestanden |
+| MT-05 | AC-03.1, AC-03.3, NFR-04 | Neue Strategie mit 2 Kosten- und 2 Ertragspositionen anlegen (Zeit stoppen) → Anwendung beenden und neu starten | Anlegen < 3 Minuten; Autovervollständigung schlägt Item-Namen vor (REQ-10); Strategie nach Neustart vorhanden | ✅ bestanden |
+| MT-06 | AC-04.1 | Strategie bearbeiten, Ertragsmenge ändern → Speichern | Detailseite zeigt sofort neuen Netto-Profit | ✅ bestanden |
+| MT-07 | AC-04.2 | Strategie bearbeiten → „Löschen" | Sicherheitsabfrage erscheint; „Abbrechen" behält Strategie; „Ja, endgültig löschen" entfernt sie | ✅ bestanden |
+| MT-08 | AC-05.1, NFR-04 | Startseite mit ≥ 2 Strategien | Tabelle absteigend nach Netto-Profit; Spalten Brutto, Kosten, Netto c, Netto div; alle Werte mit genau 1 Nachkommastelle | ✅ bestanden |
+| MT-09 | AC-05.2 | Klick auf Strategienamen | Detailseite mit prozentualer Zusammensetzung des Ertrags je Item/Gruppe | ✅ bestanden |
+| MT-10 | AC-06.2 | Nach ≥ 2 Abrufen Detailseite einer Strategie öffnen, zwischen Chaos/Divine umschalten | Liniendiagramm, X-Achse Datum/Uhrzeit, Y-Achse Profit/Std. | ✅ bestanden |
+| MT-12 | AC-01.1 | Startseite öffnen (mit Internet); danach ohne Internet neu laden | Mit Internet: Auswahlliste mit den aktiven Leagues, zuletzt genutzte League vorausgewählt. Ohne Internet: Textfeld mit Hinweis „League-Liste konnte nicht geladen werden" | ✅ bestanden |
+| MT-13 | AC-02.1, AC-02.2 | Item-Gruppen → „Details" bei „Blight Oils" nach einem Abruf; Gewicht von Golden Oil auf 2 ändern, speichern | Tabelle mit Preis, Gewicht, Drop-Chance und Beitrag je Öl; Erwartungswert = Summe der Beiträge; nach dem Speichern neue Drop-Chancen und neuer Wert | ✅ bestanden |
+| MT-14 | REQ-06 (Ergänzung #17) | Menü „Eigene Preise" → Item „Watcher's Eye (ilvl 87)" auf 2000 c ändern → Ranking öffnen | Preis gespeichert mit Datum; Netto-Profit von „The Feared" steigt um (37 / 22) × 500 c ≈ 840,9 c | ✅ bestanden |
+| MT-15 | REQ-01 (#18, #19) | Startseite → „Covens" → „Marktdaten aktualisieren" → Strategie „The Feared" öffnen | Fragmente, Cortex, Gems, Maven's Chisels und Einfluss-Exalts haben Preise; „ohne Preis" erscheint nicht | ✅ bestanden |
+| MT-11 | NFR-07 | Frischer Klon des Repos → Schritte aus README | Anwendung startet in < 5 Minuten | ✅ bestanden |
