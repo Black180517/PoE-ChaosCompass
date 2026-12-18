@@ -26,15 +26,30 @@ public sealed class PriceTable
     public static PriceTable Empty { get; } = new(new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase), 0);
 
     /// <summary>
+    /// Kombiniert Marktpreise mit eigenen Preisen. Ein eigener Preis ersetzt einen Marktpreis mit gleichem Item-Namen.
+    /// </summary>
+    /// <param name="marketPrices">Preise eines Snapshots.</param>
+    /// <param name="manualPrices">Eigene Preise.</param>
+    /// <returns>Kombinierte Preisliste.</returns>
+    public static List<MarketPrice> Merge(IEnumerable<MarketPrice> marketPrices, IEnumerable<ManualPrice> manualPrices)
+    {
+        var manual = manualPrices.Select(m => m.ToMarketPrice()).ToList();
+        var overridden = new HashSet<string>(manual.Select(m => m.ItemName), StringComparer.OrdinalIgnoreCase);
+        return marketPrices.Where(p => !overridden.Contains(p.ItemName)).Concat(manual).ToList();
+    }
+
+    /// <summary>
     /// Baut die Tabelle aus einem Snapshot und den definierten Item-Gruppen auf.
     /// </summary>
     /// <param name="snapshot">Letzter Marktsnapshot.</param>
     /// <param name="groups">Alle definierten Item-Gruppen.</param>
+    /// <param name="manualPrices">Eigene Preise; ersetzen Marktpreise mit gleichem Namen.</param>
     /// <returns>Gefüllte Preistabelle.</returns>
-    public static PriceTable Build(MarketSnapshot snapshot, IEnumerable<ItemGroup> groups)
+    public static PriceTable Build(MarketSnapshot snapshot, IEnumerable<ItemGroup> groups, IEnumerable<ManualPrice>? manualPrices = null)
     {
+        var prices = Merge(snapshot.Prices, manualPrices ?? Array.Empty<ManualPrice>());
         var items = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
-        foreach (var price in snapshot.Prices)
+        foreach (var price in prices)
         {
             // Bei doppelten Namen (z. B. gleiches Item in zwei Kategorien) gewinnt der erste Eintrag.
             items.TryAdd(price.ItemName, price.ChaosValue);
@@ -43,7 +58,7 @@ public sealed class PriceTable
         var groupValues = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
         foreach (var group in groups)
         {
-            var value = GroupValueAggregator.Calculate(group, snapshot.Prices);
+            var value = GroupValueAggregator.Calculate(group, prices);
             if (value.HasValue)
             {
                 groupValues[group.Name] = value.Value;

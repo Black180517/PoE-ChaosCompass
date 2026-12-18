@@ -26,6 +26,7 @@ public static class DependencyInjection
 
         services.AddScoped<IStrategyRepository, EfStrategyRepository>();
         services.AddScoped<IItemGroupRepository, EfItemGroupRepository>();
+        services.AddScoped<IManualPriceRepository, EfManualPriceRepository>();
         services.AddScoped<IMarketSnapshotRepository, EfMarketSnapshotRepository>();
 
         services.Configure<PoeNinjaOptions>(configuration.GetSection("PoeNinja"));

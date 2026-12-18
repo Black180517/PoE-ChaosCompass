@@ -1,0 +1,95 @@
+@page "/prices"
+@inject ManualPriceService Prices
+@inject RankingService Ranking
+
+<PageTitle>Eigene Preise</PageTitle>
+
+<h1>Eigene Preise</h1>
+<p class="muted">
+    Für Items, die poe.ninja nicht (passend) bewertet, z. B. unidentifizierte Uniques: Preis selbst recherchieren und hier eintragen.
+    Eigene Preise gelten in allen Strategien und Item-Gruppen und haben Vorrang vor poe.ninja.
+    Mit der Kategorie (Standard „@ManualPrice.DefaultCategory“) lassen sich eigene Preise auch in Item-Gruppen zusammenfassen.
+</p>
+
+<table>
+    <thead>
+        <tr><th>Item</th><th>Kategorie</th><th class="num">Preis (c)</th><th>Notiz</th><th>Geändert</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in _prices)
+        {
+            <tr>
+                <td>@p.ItemName</td>
+                <td>@p.Category</td>
+                <td class="num">@CurrencyFormat.Format(p.ChaosValue)</td>
+                <td>@p.Note</td>
+                <td>@p.UpdatedUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                <td>
+                    <button class="secondary" @onclick="() => Edit(p)">Bearbeiten</button>
+                    <button class="danger" @onclick="() => Prices.Delete(p.Id)" @onclick:after="Reload">Löschen</button>
+                </td>
+            </tr>
+        }
+        @if (_prices.Count == 0)
+        {
+            <tr><td colspan="6" class="muted">Noch keine eigenen Preise erfasst.</td></tr>
+        }
+    </tbody>
+</table>
+
+<section class="panel" style="margin-top:1rem">
+    <h2 style="font-size:1.1rem;margin-top:0">Preis eintragen</h2>
+    <p class="muted">Gibt es schon einen Preis für das Item, wird er überschrieben.</p>
+    <div class="row">
+        <input id="price-item" list="known-items" placeholder="Item-Name, z. B. Watcher's Eye" style="min-width:18rem" @bind="_edit.ItemName" />
+        <datalist id="known-items">
+            @foreach (var name in _knownItems)
+            {
+                <option value="@name"></option>
+            }
+        </datalist>
+        <input id="price-value" type="number" step="0.1" min="0" placeholder="Preis in Chaos" @bind="_edit.ChaosValue" />
+        <input id="price-category" placeholder="Kategorie" @bind="_edit.Category" />
+    </div>
+    <div class="row">
+        <input id="price-note" placeholder="Notiz, z. B. unidentifiziert, Trade-Suche 18.12." style="flex:1" @bind="_edit.Note" />
+        <button id="price-save" @onclick="Save">Speichern</button>
+    </div>
+    @if (_errors.Count > 0)
+    {
+        <ul class="errors">@foreach (var e in _errors) { <li>@e</li> }</ul>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<ManualPrice> _prices = Array.Empty<ManualPrice>();
+    private List<string> _knownItems = new();
+    private ManualPrice _edit = new();
+    private List<string> _errors = new();
+
+    protected override void OnInitialized() => Reload();
+
+    private void Reload()
+    {
+        _prices = Prices.GetAll();
+        _knownItems = Ranking.GetCurrentPriceTable().ItemNames.Order(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private void Edit(ManualPrice price) =>
+        _edit = new ManualPrice { ItemName = price.ItemName, Category = price.Category, ChaosValue = price.ChaosValue, Note = price.Note };
+
+    private void Save()
+    {
+        _errors.Clear();
+        try
+        {
+            Prices.Save(_edit);
+            _edit = new ManualPrice();
+            Reload();
+        }
+        catch (ValidationFailedException ex)
+        {
+            _errors = ex.Errors.ToList();
+        }
+    }
+}
