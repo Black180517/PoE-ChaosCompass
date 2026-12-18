@@ -80,7 +80,7 @@ public class PoeNinjaParserTests
 
     [Fact]
     [Trait("TC", "TC-48")]
-    public void ParseGems_WaehltVarianteEinesFrischenDrops()
+    public void ParseStashItems_WaehltVarianteEinesFrischenDrops()
     {
         const string json = """
             { "lines": [
@@ -93,12 +93,12 @@ public class PoeNinjaParserTests
             ] }
             """;
 
-        var gems = PoeNinjaParser.ParseGems(json, "SkillGem");
+        var gems = PoeNinjaParser.ParseStashItems(json, "SkillGem");
 
         Assert.Equal(2, gems.Count);
         Assert.Equal(650m, gems.Single(g => g.ItemName == "Awakened Multistrike Support").ChaosValue);
         Assert.Equal(400000m, gems.Single(g => g.ItemName == "Vaal Molten Shell").ChaosValue);
-        Assert.Throws<System.Text.Json.JsonException>(() => PoeNinjaParser.ParseGems("[]", "SkillGem"));
+        Assert.Throws<System.Text.Json.JsonException>(() => PoeNinjaParser.ParseStashItems("[]", "SkillGem"));
     }
 
     [Fact]

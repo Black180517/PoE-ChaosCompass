@@ -28,9 +28,10 @@ public class PoeNinjaClient : IMarketDataSource
     /// <inheritdoc />
     public async Task<MarketSnapshot> FetchAsync(string league, CancellationToken cancellationToken)
     {
-        var requests = _options.CurrencyTypes.Select(t => (Path: BuildPath(_options.CurrencyPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseCurrency))
-            .Concat(_options.ItemTypes.Select(t => (Path: BuildPath(_options.ItemPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseExchange)))
-            .Concat(_options.GemTypes.Select(t => (Path: BuildPath(_options.GemPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseGems)))
+        // Reihenfolge = Vorrang bei gleichem Item-Namen: Exchange vor Stash-Items vor alter Währungsübersicht.
+        var requests = _options.ItemTypes.Select(t => (Path: BuildPath(_options.ItemPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseExchange))
+            .Concat(_options.StashItemTypes.Select(t => (Path: BuildPath(_options.StashItemPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseStashItems)))
+            .Concat(_options.CurrencyTypes.Select(t => (Path: BuildPath(_options.CurrencyPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseCurrency)))
             .ToList();
 
         try
@@ -45,6 +46,8 @@ public class PoeNinjaClient : IMarketDataSource
             {
                 prices.AddRange(requests[i].Parse(responses[i], requests[i].Type));
             }
+
+            prices = prices.DistinctBy(p => p.ItemName, StringComparer.OrdinalIgnoreCase).ToList();
 
             if (prices.Count <= 1)
             {

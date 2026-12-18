@@ -25,16 +25,17 @@ public static class PoeNinjaParser
         ParseLines(json, category, "currencyTypeName", "chaosEquivalent");
 
     /// <summary>
-    /// Liest eine Gem-Übersicht (<c>lines[]</c> mit <c>name</c>, <c>chaosValue</c>, <c>gemLevel</c>, <c>gemQuality</c>, <c>corrupted</c>).
-    /// poe.ninja führt je Gem mehrere Varianten (Stufe, Qualität, korrumpiert). Je Name wird die Variante gewählt,
+    /// Liest eine Stash-Item-Übersicht, z. B. Gems oder Unique-Maps (<c>lines[]</c> mit <c>name</c>, <c>chaosValue</c>,
+    /// optional <c>gemLevel</c>, <c>gemQuality</c>, <c>corrupted</c>, <c>count</c>).
+    /// poe.ninja führt je Item teils mehrere Varianten (Stufe, Qualität, korrumpiert). Je Name wird die Variante gewählt,
     /// die einem frischen Drop am nächsten kommt: nicht korrumpiert, niedrigste Stufe, niedrigste Qualität;
     /// bei Gleichstand die mit den meisten Angeboten.
     /// </summary>
     /// <param name="json">Antworttext.</param>
     /// <param name="category">Kategorie, unter der die Preise gespeichert werden.</param>
-    /// <returns>Ein Preis je Gem-Name.</returns>
+    /// <returns>Ein Preis je Item-Name.</returns>
     /// <exception cref="JsonException">Bei ungültigem JSON oder fehlendem <c>lines</c>-Array.</exception>
-    public static List<MarketPrice> ParseGems(string json, string category)
+    public static List<MarketPrice> ParseStashItems(string json, string category)
     {
         using var doc = JsonDocument.Parse(json);
         if (doc.RootElement.ValueKind != JsonValueKind.Object
