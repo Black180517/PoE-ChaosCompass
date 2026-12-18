@@ -24,8 +24,9 @@ Beenden mit `Strg + C` im Terminal.
 ## Bedienung
 1. **Marktdaten laden:** Auf der Startseite die League aus der Liste wählen (die Liste kommt von poe.ninja; ist poe.ninja nicht erreichbar, erscheint stattdessen ein Textfeld für den League-Namen) und **„Marktdaten aktualisieren"** klicken. Bei Fehlern (kein Internet, poe.ninja überlastet) erscheint eine Meldung und die Anwendung arbeitet mit den zuletzt gespeicherten Daten weiter.
 2. **Item-Gruppen** (Menü „Item-Gruppen"): Gruppen wie „Reguläre Essenzen" über API-Kategorie und Namensmuster (regulärer Ausdruck) definieren. Berechnungsregel: Mittelwert oder gewichteter Durchschnitt (Gewichte je Zeile `Item-Name=Gewicht`). Über **„Details"** öffnet sich je Gruppe eine Ansicht mit Preis, Drop-Chance und Beitrag jedes Items zum Erwartungswert; dort lässt sich die Gruppe auch bearbeiten. Hinweis: Die Drop-Gewichte der Gruppe „Blight Oils" sind eine Annahme (nur die fünf wertvollsten Öle, je Stufe halb so häufig), da es keine offiziellen Daten gibt.
-3. **Strategie anlegen** (Menü „Neue Strategie"): Titel, League, optional Quelle, dann Kosten- und Ertragspositionen pro Stunde. Eine Position ist ein Einzel-Item (mit Autovervollständigung) oder eine Gruppe.
-4. **Ranking** (Startseite): Alle Strategien absteigend nach Netto-Profit/Std. Ein Klick auf den Namen zeigt die Zusammensetzung des Ertrags und den Profitverlauf als Diagramm.
+3. **Eigene Preise** (Menü „Eigene Preise"): Preise für Items eintragen, die poe.ninja nicht bewertet (z. B. unidentifizierte Uniques). Sie gelten überall und haben Vorrang vor poe.ninja. Die Beispielstrategie „The Feared" bringt Startwerte aus Spielerdaten mit, die selbst geprüft werden sollten.
+4. **Strategie anlegen** (Menü „Neue Strategie"): Titel, League, optional Quelle, dann Kosten- und Ertragspositionen pro Stunde. Eine Position ist ein Einzel-Item (mit Autovervollständigung) oder eine Gruppe.
+5. **Ranking** (Startseite): Alle Strategien absteigend nach Netto-Profit/Std. Ein Klick auf den Namen zeigt die Zusammensetzung des Ertrags und den Profitverlauf als Diagramm.
 
 ## Entwicklung
 

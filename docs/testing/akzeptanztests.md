@@ -17,6 +17,7 @@ Abgeleitet aus den Akzeptanzkriterien AC-01 bis AC-06.
 | AT-07 | AC-06.1 | 3 Abrufe an 3 Tagen mit Essenzpreisen 3 / 2 / 1 c | 3 Profit-Datenpunkte, fallend; Gruppenverlauf 3 → 2 → 1 | ✅ bestanden |
 | AT-08 | NFR-01 | 50 Strategien mit je 13 Positionen | Ranking-Berechnung inkl. Sortierung < 500 ms (gemessen: wenige ms) | ✅ bestanden |
 | AT-09 | AC-01.1, NFR-03 | poe.ninja liefert die Leagues Covens, Hardcore Covens, Standard; danach Abruf für Covens; danach HTTP 503 | Liste mit 3 Leagues; vorausgewählt zuerst „Standard" (DefaultLeague), nach dem Abruf „Covens"; bei 503 leere Liste (freie Eingabe) mit „Covens" vorbelegt | ✅ bestanden |
+| AT-11 | REQ-06 (Ergänzung #17) | Strategie mit Kosten 100 × Chaos Orb, Ertrag 0,5 × Watcher's Eye (kein poe.ninja-Preis) und 1 × Golden Oil (10 c); danach eigene Preise Watcher's Eye = 1000 c, Golden Oil = 30 c | Vorher −90 c und Watcher's Eye als „ohne Preis"; nachher 430 c, keine fehlenden Preise; eigener Preis überschreibt poe.ninja | ✅ bestanden |
 | AT-10 | AC-02.1, AC-02.2 | Gruppe „Blight Oils" (Mittelwert) mit Golden 10 c, Silver 2 c, Clear 0,1 c; danach Regel gewichtet mit Silver = 2, Golden = 1 | Vorher 4,03 c; nachher (2 × 2 + 1 × 10) / 3 = 4,67 c; Clear Oil 0 %, Silver Oil 66,67 %; Summe der Beiträge = Gruppenwert | ✅ bestanden |
 
 ## 2. Manuelle Akzeptanztests (Oberfläche)
@@ -37,4 +38,6 @@ Abgeleitet aus den Akzeptanzkriterien AC-01 bis AC-06.
 | MT-10 | AC-06.2 | Nach ≥ 2 Abrufen Detailseite einer Strategie öffnen, zwischen Chaos/Divine umschalten | Liniendiagramm, X-Achse Datum/Uhrzeit, Y-Achse Profit/Std. | |
 | MT-12 | AC-01.1 | Startseite öffnen (mit Internet); danach ohne Internet neu laden | Mit Internet: Auswahlliste mit den aktiven Leagues, zuletzt genutzte League vorausgewählt. Ohne Internet: Textfeld mit Hinweis „League-Liste konnte nicht geladen werden" | |
 | MT-13 | AC-02.1, AC-02.2 | Item-Gruppen → „Details" bei „Blight Oils" nach einem Abruf; Gewicht von Golden Oil auf 2 ändern, speichern | Tabelle mit Preis, Gewicht, Drop-Chance und Beitrag je Öl; Erwartungswert = Summe der Beiträge; nach dem Speichern neue Drop-Chancen und neuer Wert | |
+| MT-14 | REQ-06 (Ergänzung #17) | Menü „Eigene Preise" → Item „Watcher's Eye (ilvl 87)" auf 2000 c ändern → Ranking öffnen | Preis gespeichert mit Datum; Netto-Profit von „The Feared" steigt um (37 / 22) × 500 c ≈ 840,9 c | |
+| MT-15 | REQ-01 (#18, #19) | Startseite → „Covens" → „Marktdaten aktualisieren" → Strategie „The Feared" öffnen | Fragmente, Cortex, Gems, Maven's Chisels und Einfluss-Exalts haben Preise; „ohne Preis" erscheint nicht | |
 | MT-11 | NFR-07 | Frischer Klon des Repos → Schritte aus README | Anwendung startet in < 5 Minuten | |

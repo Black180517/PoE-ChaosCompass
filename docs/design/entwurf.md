@@ -214,6 +214,7 @@ classDiagram
     class PoeNinjaParser {
         +ParseCurrency(string json, string category)$ List~MarketPrice~
         +ParseExchange(string json, string category)$ List~MarketPrice~
+        +ParseStashItems(string json, string category)$ List~MarketPrice~
         +ParseLeagues(string json)$ List~string~
         +ExtractDivineRate(IEnumerable~MarketPrice~ prices)$ decimal
     }
@@ -221,6 +222,19 @@ classDiagram
     class EfStrategyRepository
     class EfItemGroupRepository
     class EfMarketSnapshotRepository
+    class IManualPriceRepository {
+        <<interface>>
+        +GetAll() IReadOnlyList~ManualPrice~
+        +Upsert(ManualPrice p)
+        +Delete(int id)
+    }
+    class ManualPriceService {
+        +Save(ManualPrice p)
+        +Delete(int id)
+        +GetAll() IReadOnlyList~ManualPrice~
+    }
+    ManualPriceService --> IManualPriceRepository
+    RankingService --> IManualPriceRepository
 
     MarketDataService --> IMarketDataSource
     MarketDataService --> IMarketSnapshotRepository
@@ -412,11 +426,25 @@ erDiagram
         datetime TimestampUtc
         decimal ValueChaos
     }
+    MANUAL_PRICE {
+        int Id PK
+        string ItemName "UNIQUE"
+        string Category "Standard: Manuell"
+        decimal ChaosValue
+        string Note "NULL"
+        datetime UpdatedUtc
+    }
+    SEED_MARKER {
+        string Name PK
+        datetime AppliedUtc
+    }
 ```
 
 Hinweise:
 - `STRATEGY_POSITION.ReferenceName` verweist je nach `ReferenceType` auf `MARKET_PRICE.ItemName` oder `ITEM_GROUP.Name`. Bewusst kein Fremdschlüssel, da Item-Namen aus der API stammen und sich je Snapshot ändern können; fehlende Preise werden im `StrategyProfit.MissingPrices` gemeldet.
 - Beim Löschen einer Strategie werden Positionen und Profit-Historie per `ON DELETE CASCADE` entfernt.
+- `MANUAL_PRICE` enthält selbst recherchierte Preise (z. B. unidentifizierte Uniques). Sie werden beim Aufbau der `PriceTable` mit dem Snapshot kombiniert und ersetzen Marktpreise mit gleichem Namen (`PriceTable.Merge`).
+- `SEED_MARKER` merkt sich einmalig eingespielte Beispieldaten (z. B. „The Feared"), damit gelöschte Beispiele nicht wiederkommen. Neue Tabellen werden in bestehenden Datenbanken beim Start durch `SchemaUpdater` ergänzt.
 - Geldwerte werden als `decimal` gespeichert und erst in der Anzeige auf 1 Nachkommastelle gerundet (NFR-04).
 
 ## 4. Angewandte Entwurfsprinzipien

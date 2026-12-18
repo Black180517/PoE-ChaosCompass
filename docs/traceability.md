@@ -24,6 +24,17 @@ Abkürzungen Code: `D` = `src/ChaosCompass.Domain`, `A` = `src/ChaosCompass.Appl
 | REQ-11 Export/Import JSON | Could | US-03 | – | – | **nicht umgesetzt** (als GitHub-Issue im Backlog) | – |
 | REQ-12 Kein Auslesen von Videos/Stash | Won't | – | bewusst keine Komponente | – | – | – |
 
+### Ergänzungen nach der Abnahme der Anforderungen (Product Owner, 18.12.2026)
+
+Die folgenden Punkte hat der Product Owner beim Test der Anwendung als GitHub-Issues angelegt. Sie erweitern bestehende Anforderungen, ohne das abgenommene Anforderungsdokument zu ändern.
+
+| Issue | Bezug | Umsetzung | Code | Nachweis |
+|---|---|---|---|---|
+| #17 Eigene Preise | REQ-06 (Profitformel braucht für jede Position einen Preis), US-03 | Eigene Preise ersetzen bzw. ergänzen Marktpreise | `D/Model/ManualPrice.cs`, `D/Calculation/PriceTable.cs` (`Merge`), `A/Services/ManualPriceService.cs`, `I/Persistence/EfManualPriceRepository.cs`, `W/.../ManualPrices.razor` | TC-42–TC-47, AT-11, MT-14 |
+| #18 Gem-Preise | REQ-01, REQ-02 | Stash-Item-Übersicht für Gems und Unique-Maps | `I/PoeNinja/PoeNinjaParser.cs` (`ParseStashItems`), `PoeNinjaOptions.StashItemTypes` | TC-26, TC-48, MT-15 |
+| #19 BUG-05 | REQ-01, REQ-02 | Währung und Fragmente über die Exchange-Übersicht | `PoeNinjaOptions.ItemTypes`, `PoeNinjaClient` | AT-01, MT-15 |
+| Beispiel „The Feared" | US-03 (Quelle angeben) | Beispielstrategie aus Spielerdaten, einmalig eingespielt | `I/Persistence/FearedExample.cs`, `DemoDataSeeder.AddFearedExampleOnce` | TC-49, MT-14 |
+
 ## 2. Nichtfunktionale Anforderungen
 
 | Anforderung | Architektur / ADR | Umsetzung im Code | Nachweis |
@@ -32,6 +43,6 @@ Abkürzungen Code: `D` = `src/ChaosCompass.Domain`, `A` = `src/ChaosCompass.Appl
 | NFR-02 Abruf ≤ 10 s mit Ladeindikator | ADR-04, ADR-02 | `HttpClient.Timeout` = 10 s (`PoeNinjaOptions.TimeoutSeconds`), parallele Anfragen, Spinner in `Home.razor` | TC-28, MT-01 |
 | NFR-03 Fehlertoleranz | ADR-04, ADR-03 | `MarketDataUnavailableException`, `RefreshResult`, Fallback auf `GetLatest()` | TC-16, TC-21, TC-27–TC-29, AT-02, MT-02 |
 | NFR-04 Bedienbarkeit, 1 Nachkommastelle | ADR-02 | `CurrencyFormat`, Validierungsmeldungen, Autovervollständigung | TC-13, MT-05, MT-08 |
-| NFR-05 Trennung UI/Fachlogik, ≥ 80 % Coverage | ADR-01 | 4 Projekte, Ports/Interfaces, DI | Testbericht: 96,2 % Zeilen, 94,6 % Zweige |
+| NFR-05 Trennung UI/Fachlogik, ≥ 80 % Coverage | ADR-01 | 4 Projekte, Ports/Interfaces, DI | Testbericht: 94,4 % Zeilen, 92,9 % Zweige |
 | NFR-06 Datenschutz, nur lokal | ADR-02, ADR-03 | Kestrel nur auf `localhost`, SQLite-Datei, keine Telemetrie, nur lesende GET-Anfragen ohne Nutzerdaten an poe.ninja | Code-Review `PoeNinjaClient`, `appsettings.json` (`Urls`) |
 | NFR-07 C# .NET 8, Start < 5 min | ADR-02, ADR-03 | `dotnet run`, DB wird automatisch angelegt | MT-11, README |
