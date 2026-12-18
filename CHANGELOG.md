@@ -8,10 +8,14 @@ Alle wesentlichen Änderungen dieses Projekts. Format nach [Keep a Changelog](ht
 - README mit Installation, Start und Bedienung.
 - Detailansicht für Item-Gruppen mit Drop-Chance, Beitrag je Item und Erwartungswert; Gruppen sind jetzt bearbeitbar (#15).
 - League-Auswahl als Liste der aktiven Leagues von poe.ninja, mit Rückfall auf freie Eingabe (#16).
+- Seite „Eigene Preise" für Items ohne poe.ninja-Preis, z. B. unidentifizierte Uniques (#17).
+- Preise für Gems und Unique-Maps von poe.ninja (#18).
+- Beispielstrategie „The Feared" aus den Daten eines Spielers (100 Runs, 22 Std.) mit Startpreisen für Uniques.
 ### Geändert
 - Entwurfsdokument an den finalen Code angeglichen (Strategie mit einer Positionsliste, Repository-Methode `AddWithHistory`).
 ### Behoben
 - BUG-03: Marktdaten-Abruf scheiterte mit HTTP 404, weil poe.ninja Item-Preise (Essenzen, Öle usw.) jetzt über die Exchange-Übersicht liefert. Neuer Parser für das Exchange-Format.
+- BUG-05: Die meisten Währungen und Fragmente fehlten, weil poe.ninja sie nur noch in der Exchange-Übersicht liefert (#19).
 - BUG-04: „Blight Oils" wurden mit dem Durchschnitt aller Öle bewertet. Jetzt gewichteter Durchschnitt der fünf wertvollsten Öle mit angenommenen Drop-Gewichten (#14).
 
 ## [0.9.0] – 2026-12-18
