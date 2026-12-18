@@ -79,6 +79,29 @@ public class PoeNinjaParserTests
     }
 
     [Fact]
+    [Trait("TC", "TC-48")]
+    public void ParseGems_WaehltVarianteEinesFrischenDrops()
+    {
+        const string json = """
+            { "lines": [
+                { "name": "Awakened Multistrike Support", "chaosValue": 9000, "gemLevel": 5, "corrupted": true, "count": 20 },
+                { "name": "Awakened Multistrike Support", "chaosValue": 800, "gemLevel": 1, "gemQuality": 20, "count": 50 },
+                { "name": "Awakened Multistrike Support", "chaosValue": 600, "gemLevel": 1, "count": 3 },
+                { "name": "Awakened Multistrike Support", "chaosValue": 650, "gemLevel": 1, "count": 9 },
+                { "name": "Vaal Molten Shell", "chaosValue": 400000, "gemLevel": 21, "gemQuality": 23, "corrupted": true },
+                { "name": "Ohne Preis" }
+            ] }
+            """;
+
+        var gems = PoeNinjaParser.ParseGems(json, "SkillGem");
+
+        Assert.Equal(2, gems.Count);
+        Assert.Equal(650m, gems.Single(g => g.ItemName == "Awakened Multistrike Support").ChaosValue);
+        Assert.Equal(400000m, gems.Single(g => g.ItemName == "Vaal Molten Shell").ChaosValue);
+        Assert.Throws<System.Text.Json.JsonException>(() => PoeNinjaParser.ParseGems("[]", "SkillGem"));
+    }
+
+    [Fact]
     [Trait("TC", "TC-39")]
     public void ParseLeagues_LiestNamen_EntferntDuplikate()
     {

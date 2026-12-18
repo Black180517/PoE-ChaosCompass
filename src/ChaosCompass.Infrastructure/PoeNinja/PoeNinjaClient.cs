@@ -28,8 +28,9 @@ public class PoeNinjaClient : IMarketDataSource
     /// <inheritdoc />
     public async Task<MarketSnapshot> FetchAsync(string league, CancellationToken cancellationToken)
     {
-        var requests = _options.CurrencyTypes.Select(t => (Path: BuildPath(_options.CurrencyPath, league, t), Type: t, IsCurrency: true))
-            .Concat(_options.ItemTypes.Select(t => (Path: BuildPath(_options.ItemPath, league, t), Type: t, IsCurrency: false)))
+        var requests = _options.CurrencyTypes.Select(t => (Path: BuildPath(_options.CurrencyPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseCurrency))
+            .Concat(_options.ItemTypes.Select(t => (Path: BuildPath(_options.ItemPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseExchange)))
+            .Concat(_options.GemTypes.Select(t => (Path: BuildPath(_options.GemPath, league, t), Type: t, Parse: (Func<string, string, List<MarketPrice>>)PoeNinjaParser.ParseGems)))
             .ToList();
 
         try
@@ -42,9 +43,7 @@ public class PoeNinjaClient : IMarketDataSource
             };
             for (var i = 0; i < requests.Count; i++)
             {
-                prices.AddRange(requests[i].IsCurrency
-                    ? PoeNinjaParser.ParseCurrency(responses[i], requests[i].Type)
-                    : PoeNinjaParser.ParseExchange(responses[i], requests[i].Type));
+                prices.AddRange(requests[i].Parse(responses[i], requests[i].Type));
             }
 
             if (prices.Count <= 1)

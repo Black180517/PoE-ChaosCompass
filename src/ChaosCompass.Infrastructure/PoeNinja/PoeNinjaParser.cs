@@ -25,6 +25,45 @@ public static class PoeNinjaParser
         ParseLines(json, category, "currencyTypeName", "chaosEquivalent");
 
     /// <summary>
+    /// Liest eine Gem-Übersicht (<c>lines[]</c> mit <c>name</c>, <c>chaosValue</c>, <c>gemLevel</c>, <c>gemQuality</c>, <c>corrupted</c>).
+    /// poe.ninja führt je Gem mehrere Varianten (Stufe, Qualität, korrumpiert). Je Name wird die Variante gewählt,
+    /// die einem frischen Drop am nächsten kommt: nicht korrumpiert, niedrigste Stufe, niedrigste Qualität;
+    /// bei Gleichstand die mit den meisten Angeboten.
+    /// </summary>
+    /// <param name="json">Antworttext.</param>
+    /// <param name="category">Kategorie, unter der die Preise gespeichert werden.</param>
+    /// <returns>Ein Preis je Gem-Name.</returns>
+    /// <exception cref="JsonException">Bei ungültigem JSON oder fehlendem <c>lines</c>-Array.</exception>
+    public static List<MarketPrice> ParseGems(string json, string category)
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object
+            || !doc.RootElement.TryGetProperty("lines", out var lines)
+            || lines.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException("Antwort enthält kein 'lines'-Array.");
+        }
+
+        var variants = new List<(string Name, decimal Chaos, bool Corrupted, int Level, int Quality, int Count)>();
+        foreach (var line in lines.EnumerateArray())
+        {
+            if (TryGetString(line, "name", out var name)
+                && line.TryGetProperty("chaosValue", out var value) && value.ValueKind == JsonValueKind.Number
+                && value.TryGetDecimal(out var chaos) && chaos >= 0)
+            {
+                var corrupted = line.TryGetProperty("corrupted", out var c) && c.ValueKind == JsonValueKind.True;
+                variants.Add((name, chaos, corrupted, GetInt(line, "gemLevel"), GetInt(line, "gemQuality"), GetInt(line, "count")));
+            }
+        }
+
+        return variants
+            .GroupBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.OrderBy(v => v.Corrupted).ThenBy(v => v.Level).ThenBy(v => v.Quality).ThenByDescending(v => v.Count).First())
+            .Select(v => new MarketPrice { ItemName = v.Name, Category = category, ChaosValue = v.Chaos })
+            .ToList();
+    }
+
+    /// <summary>
     /// Liest die League-Liste (Array aus Objekten mit <c>name</c>, ersatzweise <c>id</c>). Doppelte Namen werden entfernt.
     /// </summary>
     /// <param name="json">Antworttext.</param>
@@ -144,6 +183,9 @@ public static class PoeNinjaParser
 
         throw new JsonException($"Primärwährung '{primary}' kann nicht in Chaos umgerechnet werden.");
     }
+
+    private static int GetInt(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var p) && p.ValueKind == JsonValueKind.Number && p.TryGetInt32(out var value) ? value : 0;
 
     private static bool TryGetString(JsonElement element, string property, out string value)
     {
