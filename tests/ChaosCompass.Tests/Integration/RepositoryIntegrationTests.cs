@@ -202,6 +202,34 @@ public sealed class RepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
+    [Trait("TC", "TC-49")]
+    public void Seeder_FearedBeispiel_NurEinmal_UeberschreibtKeineEigenenPreise()
+    {
+        using (var db = _fixture.CreateContext())
+        {
+            db.ManualPrices.Add(new ManualPrice { ItemName = "Sublime Vision", ChaosValue = 12345 });
+            db.SaveChanges();
+            DemoDataSeeder.Seed(db);
+        }
+
+        using (var db = _fixture.CreateContext())
+        {
+            var feared = db.Strategies.Include(s => s.Positions).Single(s => s.Title == FearedExample.Title);
+            Assert.Equal(10, feared.Positions.Count(p => p.Kind == PositionKind.Cost));
+            Assert.All(feared.Positions.Where(p => p.Kind == PositionKind.Cost), p => Assert.Equal(4.5455m, p.QuantityPerHour));
+            Assert.Equal(5.3636m, feared.Positions.Single(p => p.ReferenceName == "The Maven's Writ").QuantityPerHour);
+            Assert.Equal(12345m, db.ManualPrices.Single(p => p.ItemName == "Sublime Vision").ChaosValue);
+            Assert.Equal(1500m, db.ManualPrices.Single(p => p.ItemName == "Watcher's Eye (ilvl 87)").ChaosValue);
+
+            // Vom Nutzer gelöscht: wird beim nächsten Start nicht wieder angelegt
+            db.Strategies.Remove(feared);
+            db.SaveChanges();
+            Assert.False(DemoDataSeeder.AddFearedExampleOnce(db));
+            Assert.False(db.Strategies.Any(s => s.Title == FearedExample.Title));
+        }
+    }
+
+    [Fact]
     [Trait("TC", "TC-25")]
     public void Snapshot_MitHistorie_GetLatestLiefertNeuesten()
     {
