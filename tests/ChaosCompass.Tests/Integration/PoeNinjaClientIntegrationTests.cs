@@ -11,6 +11,8 @@ public class PoeNinjaClientIntegrationTests
     private const string CurrencyJson = """{ "lines": [ { "currencyTypeName": "Divine Orb", "chaosEquivalent": 150 } ] }""";
     private const string ItemJson = """{ "core": { "primary": "chaos" }, "items": [ { "id": "golden-oil", "name": "Golden Oil" } ], "lines": [ { "id": "golden-oil", "primaryValue": 8 } ] }""";
 
+    private const string GemJson = """{ "lines": [ { "name": "Greater Multistrike Support", "chaosValue": 50, "gemLevel": 1 } ] }""";
+
     private static PoeNinjaClient CreateClient(FakeHttpHandler handler, TimeSpan? timeout = null)
     {
         var options = new PoeNinjaOptions();
@@ -27,14 +29,16 @@ public class PoeNinjaClientIntegrationTests
     public async Task Fetch_Erfolg_LiefertPreiseUndDivineKurs()
     {
         var handler = new FakeHttpHandler(r => Task.FromResult(FakeHttpHandler.Json(
-            r.RequestUri!.AbsolutePath.Contains("currency", StringComparison.Ordinal) ? CurrencyJson : ItemJson)));
+            r.RequestUri!.AbsolutePath.Contains("currency", StringComparison.Ordinal) ? CurrencyJson
+            : r.RequestUri!.AbsolutePath.Contains("/item/", StringComparison.Ordinal) ? GemJson : ItemJson)));
 
         var snapshot = await CreateClient(handler).FetchAsync("Settlers of Kalguur", CancellationToken.None);
 
         Assert.Equal(150m, snapshot.DivineChaosRate);
         Assert.Contains(snapshot.Prices, p => p.ItemName == "Golden Oil" && p.ChaosValue == 8m && p.Category == "Oil");
         Assert.Contains(snapshot.Prices, p => p.ItemName == "Chaos Orb" && p.ChaosValue == 1m);
-        Assert.Equal(2, handler.Requests.Count);
+        Assert.Contains(snapshot.Prices, p => p.ItemName == "Greater Multistrike Support" && p.ChaosValue == 50m && p.Category == "SkillGem");
+        Assert.Equal(3, handler.Requests.Count);
         Assert.All(handler.Requests, u => Assert.Contains("league=Settlers%20of%20Kalguur", u.Query, StringComparison.Ordinal));
     }
 

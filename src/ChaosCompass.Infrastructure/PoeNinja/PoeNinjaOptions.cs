@@ -18,6 +18,15 @@ public class PoeNinjaOptions
     /// </summary>
     public string ItemPath { get; set; } = "poe1/api/economy/exchange/current/overview?league={league}&type={type}";
 
+    /// <summary>
+    /// Pfad für Gem-Preise über die Stash-Item-Übersicht, Platzhalter {league} und {type}.
+    /// Gems gibt es (anders als Essenzen usw.) nicht in der Exchange-Übersicht.
+    /// </summary>
+    public string GemPath { get; set; } = "poe1/api/economy/stash/current/item/overview?league={league}&type={type}";
+
+    /// <summary>Abzurufende Gem-Kategorien.</summary>
+    public IList<string> GemTypes { get; } = new List<string> { "SkillGem" };
+
     /// <summary>Pfad der Liste aktiver Leagues (AC-01.1).</summary>
     public string LeaguesPath { get; set; } = "poe1/api/economy/leagues";
 
